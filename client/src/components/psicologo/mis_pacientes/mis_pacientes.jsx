@@ -6,6 +6,7 @@ import {
   NavBarMental,
   NombrePantalla,
   PacienteConFoto,
+  StatusBadge,
 } from "../../principales";
 import { Link } from "react-router-dom";
 import { useState } from "react";
@@ -34,10 +35,13 @@ export function MisPacientes() {
     setFiltroEstado(e.target.value);
   };
 
-  const datosFiltrados = (pacientes || []).filter((pac) => {
-    const coincideNombre = pac.nombre
-      .toLowerCase()
-      .includes(filtroNombre.toLowerCase());
+  const lista = pacientes || [];
+  const totalPendientes = lista.filter((p) => p.estado === "Pendiente").length;
+  const totalRealizados = lista.filter((p) => p.estado === "Realizado").length;
+
+  const datosFiltrados = lista.filter((pac) => {
+    const nombreCompleto = `${pac.nombre} ${pac.apellidop}`.toLowerCase();
+    const coincideNombre = nombreCompleto.includes(filtroNombre.toLowerCase());
     const coincideEstado =
       filtroEstado === "" || pac.estado.includes(filtroEstado);
     return coincideNombre && coincideEstado;
@@ -64,74 +68,98 @@ export function MisPacientes() {
         <section className="ms-page-container">
           <NombrePantalla nombre="Mis pacientes" />
 
-          <form
-            className="ms-toolbar"
-            onSubmit={(e) => e.preventDefault()}
-          >
+          <div className="ms-stats-grid">
+            <div className="ms-stat-card">
+              <span className="ms-stat-label">Pacientes</span>
+              <span className="ms-stat-value">{lista.length}</span>
+            </div>
+            <div className="ms-stat-card">
+              <span className="ms-stat-label">Pendientes</span>
+              <span className="ms-stat-value">{totalPendientes}</span>
+            </div>
+            <div className="ms-stat-card">
+              <span className="ms-stat-label">Realizados</span>
+              <span className="ms-stat-value">{totalRealizados}</span>
+            </div>
+          </div>
+
+          <form className="ms-toolbar" onSubmit={(e) => e.preventDefault()}>
             <div className="row g-3 align-items-center">
-              <div className="col-12 col-md-5">
+              <div className="col-12 col-md-7">
                 <InputInfoSinLabel
                   value={filtroNombre}
                   placeholder="Buscar por nombre"
                   onChange={handleFiltroNombreChange}
                 />
               </div>
-              <div className="col-12 col-md-4">
+              <div className="col-12 col-md-5">
                 <select
                   className="form-select"
                   value={filtroEstado}
                   onChange={handleFiltroEstadoChange}
                 >
-                  <option value="">Estado</option>
+                  <option value="">Todos los estados</option>
                   <option value="Pendiente">Pendiente</option>
                   <option value="Ausente">Ausente</option>
                   <option value="Realizado">Realizado</option>
+                  <option value="Cancelado">Cancelado</option>
                 </select>
-              </div>
-              <div className="col-12 col-md-3 d-flex justify-content-md-end">
-                <BotonAccion nombre="Buscar" />
               </div>
             </div>
           </form>
 
-          <div className="row g-4">
-            {currentData.map((paciente) => (
-              <div className="col-12 col-md-6 col-lg-4" key={paciente.idpaciente}>
-                <div className={`card ms-card-surface ms-card-hover ${mis.myCard}`}>
-                  <div className="card-body p-4 d-flex flex-column justify-content-between align-items-center text-center">
-                    <PacienteConFoto
-                      foto={paciente.foto}
-                      nombre={paciente.nombre + " " + paciente.apellidop}
-                      dni={paciente.dni}
-                      labelFecha={
-                        paciente.estado === "Pendiente"
-                          ? "Proxima cita"
-                          : "Última cita"
-                      }
-                      fecha={paciente.fecha}
-                    />
-                    <div className="pt-2">
-                      <Link
-                        to={
+          {currentData.length === 0 ? (
+            <div className="card ms-card-surface p-5 text-center">
+              <b style={{ color: "var(--ms-text-muted)" }}>
+                No se encontraron pacientes
+              </b>
+            </div>
+          ) : (
+            <div className="row g-4">
+              {currentData.map((paciente) => (
+                <div
+                  className="col-12 col-md-6 col-lg-4"
+                  key={paciente.idpaciente}
+                >
+                  <div
+                    className={`card ms-card-surface ms-card-hover ${mis.myCard}`}
+                  >
+                    <div className="card-body p-4 d-flex flex-column justify-content-between align-items-center text-center gap-2">
+                      <StatusBadge estado={paciente.estado} />
+                      <PacienteConFoto
+                        foto={paciente.foto}
+                        nombre={paciente.nombre + " " + paciente.apellidop}
+                        dni={paciente.dni}
+                        labelFecha={
                           paciente.estado === "Pendiente"
-                            ? `/generar-diagnostico/${paciente.idcita}`
-                            : `/historia-clinica/${paciente.idpaciente}`
+                            ? "Próxima cita"
+                            : "Última cita"
                         }
-                      >
-                        <BotonAccion
-                          nombre={
+                        fecha={paciente.fecha}
+                      />
+                      <div className="pt-1">
+                        <Link
+                          to={
                             paciente.estado === "Pendiente"
-                              ? "Generar diagnóstico"
-                              : "Ver historia clínica"
+                              ? `/generar-diagnostico/${paciente.idcita}`
+                              : `/historia-clinica/${paciente.idpaciente}`
                           }
-                        />
-                      </Link>
+                        >
+                          <BotonAccion
+                            nombre={
+                              paciente.estado === "Pendiente"
+                                ? "Generar diagnóstico"
+                                : "Ver historia clínica"
+                            }
+                          />
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           <div className="ms-pagination">
             <button

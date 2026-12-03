@@ -1,14 +1,83 @@
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 import styles from "../../principales.module.css";
+import { BotonAccion, NavBarAdmin, NombrePantalla } from "../../principales";
 import {
-  BotonAccion,
-  InputInfoConLabelDoce,
-  NavBarAdmin,
-  NombrePantalla,
-  SelectInfoConLabelDoce,
-} from "../../principales";
-import { Link } from "react-router-dom";
+  assignEspPsicologoRequest,
+  assignTurnoPsicologoRequest,
+  createPsicologoRequest,
+  getTurnosRequest,
+} from "../../../api/psicologos";
+import { especialidesRequest } from "../../../api/especialidades";
+import { useToast } from "../../../context/ToastContext";
 
 export function AgregarPsicologo() {
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm();
+
+  const [especialidades, setEspecialidades] = useState([]);
+  const [turnos, setTurnos] = useState([]);
+  const [creando, setCreando] = useState(false);
+
+  useEffect(() => {
+    Promise.all([especialidesRequest(), getTurnosRequest()])
+      .then(([espRes, turRes]) => {
+        setEspecialidades(espRes.data || []);
+        setTurnos(turRes.data || []);
+      })
+      .catch(() => {});
+  }, []);
+
+  const onSubmit = handleSubmit(async (data) => {
+    try {
+      setCreando(true);
+      const res = await createPsicologoRequest({
+        nombre: data.nombre,
+        apellidop: data.apellidop,
+        apellidom: data.apellidom,
+        dni: data.dni,
+        correo: data.correo,
+        contrasenia: data.contrasenia,
+        sede: data.sede || "Lima Centro",
+        foto: "https://i.ibb.co/kyNqMYh/user.png",
+        firma: "firma.png",
+      });
+
+      const idpsicologo = res.data?.idpsicologo;
+      if (idpsicologo) {
+        if (data.idespecialidad) {
+          await assignEspPsicologoRequest(
+            idpsicologo,
+            parseInt(data.idespecialidad, 10)
+          ).catch(() => {});
+        }
+        if (data.idturno && data.dia) {
+          await assignTurnoPsicologoRequest(
+            idpsicologo,
+            parseInt(data.idturno, 10),
+            data.dia
+          ).catch(() => {});
+        }
+      }
+
+      showToast("Psicólogo creado correctamente", "success");
+      navigate("/lista-psicologos");
+    } catch (err) {
+      showToast(
+        err?.response?.data?.message || "Error al crear psicólogo",
+        "error"
+      );
+    } finally {
+      setCreando(false);
+    }
+  });
+
   return (
     <div className={styles.fondo}>
       <NavBarAdmin />
@@ -23,90 +92,142 @@ export function AgregarPsicologo() {
                   src="https://i.ibb.co/kyNqMYh/user.png"
                   alt="psico"
                   className={styles.logoPsico}
-                  style={{ width: "140px", height: "140px" }}
+                  style={{ width: "130px", height: "130px" }}
                 />
               </div>
 
               <div className="col-lg-9">
-                <form>
+                <form onSubmit={onSubmit}>
                   <div className="row g-3">
                     <div className="col-md-6">
-                      <InputInfoConLabelDoce
-                        propiedad="Nombre"
-                        ejemplo="Nombres"
+                      <label className="form-label">Nombre</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Nombres"
+                        {...register("nombre", { required: true })}
                       />
+                      {errors.nombre && (
+                        <p className="text-danger small mt-1 mb-0">
+                          Nombre es requerido
+                        </p>
+                      )}
+                    </div>
 
-                      <InputInfoConLabelDoce
-                        propiedad="Correo"
-                        ejemplo="example@example.com"
+                    <div className="col-md-6">
+                      <label className="form-label">DNI</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="12345678"
+                        {...register("dni", {
+                          required: true,
+                          pattern: /^\d{8}$/,
+                        })}
                       />
+                      {errors.dni && (
+                        <p className="text-danger small mt-1 mb-0">
+                          DNI de 8 dígitos requerido
+                        </p>
+                      )}
+                    </div>
 
-                      <SelectInfoConLabelDoce
-                        propiedad="Especialidad"
-                        valor1="Especialidad"
-                        valor2="Psicología infantil"
-                        valor3="Psicología clínica"
-                        valor4="Psicología familiar"
-                        valor5="Psicología de pareja"
-                      />
-
-                      <SelectInfoConLabelDoce
-                        propiedad="Seleccionar horario"
-                        valor1="8:00 AM - 10:00 AM"
-                        valor2="10:00 AM - 12:00 PM"
-                        valor3="12:00 PM - 14:00 PM"
-                        valor4="14:00 PM - 16:00 PM"
-                        valor5="16:00 PM - 18:00 PM"
+                    <div className="col-md-6">
+                      <label className="form-label">Apellido paterno</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Apellido paterno"
+                        {...register("apellidop", { required: true })}
                       />
                     </div>
 
                     <div className="col-md-6">
-                      <InputInfoConLabelDoce
-                        propiedad="Apellidos"
-                        ejemplo="Apellidos"
+                      <label className="form-label">Apellido materno</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Apellido materno"
+                        {...register("apellidom", { required: true })}
                       />
-                      <InputInfoConLabelDoce
-                        propiedad="DNI"
-                        ejemplo="12345678"
+                    </div>
+
+                    <div className="col-md-6">
+                      <label className="form-label">Correo</label>
+                      <input
+                        type="email"
+                        className="form-control"
+                        placeholder="example@example.com"
+                        {...register("correo", { required: true })}
                       />
-                      <label className="form-label">Opciones</label>
-                      <ul className="list-group">
-                        <li className="list-group-item">
-                          <input
-                            className="form-check-input me-3"
-                            type="checkbox"
-                            value=""
-                            id="firstCheckbox"
-                          />
-                          <label
-                            className="form-check-label"
-                            htmlFor="firstCheckbox"
+                    </div>
+
+                    <div className="col-md-6">
+                      <label className="form-label">Contraseña</label>
+                      <input
+                        type="password"
+                        className="form-control"
+                        placeholder="Contraseña inicial"
+                        {...register("contrasenia", { required: true })}
+                      />
+                    </div>
+
+                    <div className="col-md-4">
+                      <label className="form-label">Especialidad</label>
+                      <select
+                        className="form-select"
+                        {...register("idespecialidad")}
+                      >
+                        <option value="">Seleccionar</option>
+                        {especialidades.map((esp) => (
+                          <option
+                            key={esp.idespecialidad}
+                            value={esp.idespecialidad}
                           >
-                            Disponibilidad
-                          </label>
-                        </li>
-                        <li className="list-group-item">
-                          <input
-                            className="form-check-input me-3"
-                            type="checkbox"
-                            value=""
-                            id="secondCheckbox"
-                          />
-                          <label
-                            className="form-check-label"
-                            htmlFor="secondCheckbox"
-                          >
-                            Consulta online
-                          </label>
-                        </li>
-                      </ul>
+                            {esp.nombre}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="col-md-4">
+                      <label className="form-label">Día inicial</label>
+                      <select className="form-select" {...register("dia")}>
+                        <option value="">Seleccionar</option>
+                        <option value="Lunes">Lunes</option>
+                        <option value="Martes">Martes</option>
+                        <option value="Miércoles">Miércoles</option>
+                        <option value="Jueves">Jueves</option>
+                        <option value="Viernes">Viernes</option>
+                      </select>
+                    </div>
+
+                    <div className="col-md-4">
+                      <label className="form-label">Horario inicial</label>
+                      <select className="form-select" {...register("idturno")}>
+                        <option value="">Seleccionar</option>
+                        {turnos.map((t) => (
+                          <option key={t.idturno} value={t.idturno}>
+                            {t.hora_inicio.slice(0, 5)} -{" "}
+                            {t.hora_fin.slice(0, 5)}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
 
-                  <div className="d-flex justify-content-end pt-3">
-                    <Link to="/lista-psicologos">
-                      <BotonAccion nombre="Crear psicólogo" />
-                    </Link>
+                  <div className="d-flex justify-content-end gap-2 pt-4">
+                    <button
+                      type="button"
+                      className="btn btn-light"
+                      onClick={() => navigate("/lista-psicologos")}
+                    >
+                      Cancelar
+                    </button>
+                    <BotonAccion
+                      nombre={creando ? "Creando..." : "Crear psicólogo"}
+                      disabled={creando}
+                    />
                   </div>
                 </form>
               </div>

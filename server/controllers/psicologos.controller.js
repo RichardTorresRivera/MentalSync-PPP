@@ -68,11 +68,14 @@ export const getPsicologosPaciente = async (req, res, next) => {
   try {
     const result = await db.any(
       `SELECT p.idpsicologo, p.nombre, p.apellidop, p.apellidom, p.dni, p.foto, p.descripcion, p.consulta_online,
+              COALESCE(ROUND(AVG(cal.puntuacion)::numeric, 1), 0) AS promedio_calificacion,
+              COUNT(DISTINCT cal.idcalificacion)::int AS total_calificaciones,
               json_agg(DISTINCT jsonb_build_object('nombre', e.nombre)) AS especialidades
        FROM psicologo p
        INNER JOIN horario h ON p.idpsicologo = h.idpsicologo
        LEFT JOIN especialidad_psicologo ep ON p.idpsicologo = ep.idpsicologo
        LEFT JOIN especialidad e ON ep.idespecialidad = e.idespecialidad
+       LEFT JOIN calificacion cal ON p.idpsicologo = cal.idpsicologo
        GROUP BY p.idpsicologo, p.nombre, p.apellidop, p.apellidom, p.dni, p.foto, p.descripcion, p.consulta_online`
     );
 
@@ -85,6 +88,8 @@ export const getPsicologosPaciente = async (req, res, next) => {
       foto: row.foto,
       descripcion: row.descripcion,
       consulta_online: row.consulta_online,
+      promedio_calificacion: Number(row.promedio_calificacion) || 0,
+      total_calificaciones: row.total_calificaciones || 0,
       especialidades: row.especialidades.filter(especialidad => especialidad.nombre !== null)
     }));
 
@@ -98,10 +103,13 @@ export const getPsicologosAdmin = async (req, res, next) => {
   try {
     const result = await db.any(
       `SELECT p.idpsicologo, p.nombre, p.apellidop, p.apellidom, p.dni, p.foto, p.descripcion, p.consulta_online,
+              COALESCE(ROUND(AVG(cal.puntuacion)::numeric, 1), 0) AS promedio_calificacion,
+              COUNT(DISTINCT cal.idcalificacion)::int AS total_calificaciones,
               json_agg(DISTINCT jsonb_build_object('nombre', e.nombre)) AS especialidades
        FROM psicologo p
        LEFT JOIN especialidad_psicologo ep ON p.idpsicologo = ep.idpsicologo
        LEFT JOIN especialidad e ON ep.idespecialidad = e.idespecialidad
+       LEFT JOIN calificacion cal ON p.idpsicologo = cal.idpsicologo
        GROUP BY p.idpsicologo, p.nombre, p.apellidop, p.apellidom, p.dni, p.foto, p.descripcion, p.consulta_online`
     );
 
@@ -114,7 +122,9 @@ export const getPsicologosAdmin = async (req, res, next) => {
       foto: row.foto,
       descripcion: row.descripcion,
       consulta_online: row.consulta_online,
-      especialidades: row.especialidades,
+      promedio_calificacion: Number(row.promedio_calificacion) || 0,
+      total_calificaciones: row.total_calificaciones || 0,
+      especialidades: row.especialidades.filter(especialidad => especialidad.nombre !== null),
     }));
 
     res.json(psicologos);
@@ -258,7 +268,10 @@ export const updatePsicologo = async (req, res, next) => {
 
     const result = await db.result(
       `UPDATE psicologo
-      SET disponiblidad = $1, foto = $2, descripcion = $3, consulta_online = $4
+      SET disponibilidad = COALESCE($1, disponibilidad),
+          foto = COALESCE($2, foto),
+          descripcion = COALESCE($3, descripcion),
+          consulta_online = COALESCE($4, consulta_online)
       WHERE idpsicologo = $5`,
       [disponibilidad, foto, descripcion, consulta_online, idpsicologo]
     );

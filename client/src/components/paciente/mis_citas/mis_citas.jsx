@@ -1,16 +1,68 @@
+import { useEffect, useState } from "react";
 import styles from "./mis_citas.module.css";
-import { BotonAccion, NavBarMental, NombrePantalla } from "../../principales";
+import {
+  BotonAccion,
+  NavBarMental,
+  NombrePantalla,
+  StatusBadge,
+} from "../../principales";
 import { Link } from "react-router-dom";
-import { useFetchData } from "../../../hooks/useFetchData";
-import { getCitasPacienteRequest } from "../../../api/citas";
+import {
+  cancelarCitaRequest,
+  getCitasPacienteRequest,
+} from "../../../api/citas";
+import { useToast } from "../../../context/ToastContext";
+
+const ESTADOS = ["Todas", "Pendiente", "Realizado", "Cancelado", "Ausente"];
 
 export function MisCitas() {
-  const {
-    data: [citas],
-    loading,
-    error,
-    mensaje,
-  } = useFetchData([getCitasPacienteRequest]);
+  const [citas, setCitas] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [filtroEstado, setFiltroEstado] = useState("Todas");
+  const [citaACancelar, setCitaACancelar] = useState(null);
+  const [cancelando, setCancelando] = useState(false);
+  const { showToast } = useToast();
+
+  const cargarCitas = async () => {
+    try {
+      setLoading(true);
+      const res = await getCitasPacienteRequest();
+      setCitas(res.data || []);
+      setError("");
+    } catch (err) {
+      setError(err?.response?.data?.message || "Error al cargar citas");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    cargarCitas();
+  }, []);
+
+  const confirmarCancelacion = async () => {
+    if (!citaACancelar) return;
+    try {
+      setCancelando(true);
+      await cancelarCitaRequest(citaACancelar.idcita);
+      showToast("Cita cancelada correctamente", "success");
+      setCitaACancelar(null);
+      await cargarCitas();
+    } catch (err) {
+      showToast(
+        err?.response?.data?.message || "No se pudo cancelar la cita",
+        "error"
+      );
+    } finally {
+      setCancelando(false);
+    }
+  };
+
+  const citasFiltradas =
+    filtroEstado === "Todas"
+      ? citas
+      : citas.filter((c) => c.estado === filtroEstado);
 
   return (
     <div className={styles.fondo}>
@@ -25,10 +77,31 @@ export function MisCitas() {
           </Link>
         </div>
 
+        <div className="ms-filter-chips">
+          {ESTADOS.map((estado) => (
+            <button
+              key={estado}
+              type="button"
+              className={`ms-chip ${
+                filtroEstado === estado ? "ms-chip-active" : ""
+              }`}
+              onClick={() => setFiltroEstado(estado)}
+            >
+              {estado}
+            </button>
+          ))}
+        </div>
+
         {loading ? (
           <div className="ms-state-box">Cargando...</div>
         ) : error ? (
-          <div className="ms-state-box">{mensaje}</div>
+          <div className="ms-state-box">{error}</div>
+        ) : citasFiltradas.length === 0 ? (
+          <div className="card ms-card-surface p-5 text-center">
+            <b style={{ color: "var(--ms-text-muted)" }}>
+              No hay citas para mostrar
+            </b>
+          </div>
         ) : (
           <div className={`card ms-card-surface ${styles.myCard}`}>
             <div className="card-body p-3 p-md-4">
@@ -47,40 +120,42 @@ export function MisCitas() {
                     </tr>
                   </thead>
                   <tbody>
-                    {citas.map((cita) => (
+                    {citasFiltradas.map((cita) => (
                       <tr key={cita.idcita}>
                         <td className="text-nowrap">{cita.fecha}</td>
                         <td className="text-nowrap">{cita.hora}</td>
                         <td>
-                          <span className="ms-badge-pill">{cita.estado}</span>
+                          <StatusBadge estado={cita.estado} />
                         </td>
                         <td className="fw-medium">{`${cita.psicologo_nombre} ${cita.psicologo_apellidop}`}</td>
                         <td>{cita.motivo}</td>
                         <td>{cita.diagnostico_nombre}</td>
-                        <td>{cita.comentario}</td>
-                        <td className="text-end">
-                          <Link to={`/calificar-psicologo/${cita.idcita}`}>
-                            <BotonAccion nombre="Calificar" />
-                          </Link>
+                        <td>{cita.comentario || "—"}</td>
+                        <td className="text-end text-nowrap">
+                          {cita.estado === "Pendiente" && (
+                            <button
+                              type="button"
+                              className="btn btn-light btn-sm"
+                              onClick={() => setCitaACancelar(cita)}
+                            >
+                              Cancelar
+                            </button>
+                          )}
+                          {cita.estado === "Realizado" && (
+                            <Link to={`/calificar-psicologo/${cita.idcita}`}>
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                              >
+                                {cita.calificacion
+                                  ? `★ ${cita.calificacion}`
+                                  : "Calificar"}
+                              </button>
+                            </Link>
+                          )}
                         </td>
                       </tr>
                     ))}
-                    <tr>
-                      <td className="text-nowrap">23/09/2024</td>
-                      <td className="text-nowrap">08:00 am</td>
-                      <td>
-                        <span className="ms-badge-pill">Pendiente</span>
-                      </td>
-                      <td className="fw-medium">Carlos, Salazar Huaman</td>
-                      <td>motivo prueba</td>
-                      <td>dignostico prueba</td>
-                      <td>comentario prueba</td>
-                      <td className="text-end">
-                        <Link to="/calificar-psicologo">
-                          <BotonAccion nombre="Calificar" />
-                        </Link>
-                      </td>
-                    </tr>
                   </tbody>
                 </table>
               </div>
@@ -88,6 +163,46 @@ export function MisCitas() {
           </div>
         )}
       </section>
+
+      {citaACancelar && (
+        <div
+          className="ms-modal-backdrop"
+          onClick={() => !cancelando && setCitaACancelar(null)}
+        >
+          <div
+            className="ms-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h5 className="fw-bold mb-2">Cancelar cita</h5>
+            <p className="mb-4" style={{ color: "var(--ms-text-muted)" }}>
+              ¿Confirmas cancelar la cita del {citaACancelar.fecha} con{" "}
+              <b>
+                {citaACancelar.psicologo_nombre}{" "}
+                {citaACancelar.psicologo_apellidop}
+              </b>
+              ?
+            </p>
+            <div className="d-flex justify-content-end gap-2">
+              <button
+                type="button"
+                className="btn btn-light"
+                disabled={cancelando}
+                onClick={() => setCitaACancelar(null)}
+              >
+                Volver
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={cancelando}
+                onClick={confirmarCancelacion}
+              >
+                {cancelando ? "Cancelando..." : "Confirmar"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

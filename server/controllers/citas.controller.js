@@ -140,11 +140,14 @@ export const getCitasPaciente = async (req, res, next) => {
         const result = await db.any(
             `SELECT c.idcita, to_char(c.fecha, 'DD/MM/YYYY') as fecha, c.motivo, to_char(c.hora, 'HH12:MI AM') as hora, c.comentario, c.estado,
                     p.idpsicologo, p.nombre as psicologo_nombre, p.apellidop as psicologo_apellidop,
-                    COALESCE(d.nombre, 'Sin diagnostico disponible') as diagnostico_nombre
+                    COALESCE(d.nombre, 'Sin diagnostico disponible') as diagnostico_nombre,
+                    cal.puntuacion as calificacion
             FROM cita c
             INNER JOIN psicologo p ON c.idpsicologo = p.idpsicologo
             LEFT JOIN diagnostico d ON c.iddiagnostico = d.iddiagnostico
-            WHERE c.idpaciente = $1`,
+            LEFT JOIN calificacion cal ON c.idcita = cal.idcita
+            WHERE c.idpaciente = $1
+            ORDER BY c.fecha DESC, c.idcita DESC`,
             [idpaciente]
         );
 
@@ -410,6 +413,99 @@ export const updateCita = async (req, res, next) => {
         return res.status(200).json(result);
     } catch (error) {
         console.error("Error detallado en updateCita:", error);
+        next(error);
+    }
+};
+
+export const cancelarCita = async (req, res, next) => {
+    try {
+        const idusuario = req.userId;
+        const { idcita } = req.params;
+
+        const paciente = await db.oneOrNone(
+            `SELECT idpaciente, nombre, apellidop FROM paciente WHERE idusuario = $1`,
+            [idusuario]
+        );
+        if (!paciente) {
+            return res.status(404).json({ message: "Paciente no encontrado" });
+        }
+
+        const cita = await db.oneOrNone(
+            `SELECT c.idcita, c.idpsicologo, c.estado, to_char(c.fecha, 'DD/MM/YYYY') as fecha
+             FROM cita c
+             WHERE c.idcita = $1 AND c.idpaciente = $2`,
+            [idcita, paciente.idpaciente]
+        );
+
+        if (!cita) {
+            return res.status(404).json({ message: "Cita no encontrada" });
+        }
+
+        if (cita.estado !== "Pendiente") {
+            return res.status(400).json({ message: "Solo se pueden cancelar citas pendientes" });
+        }
+
+        const updated = await db.one(
+            `UPDATE cita SET estado = 'Cancelado' WHERE idcita = $1 RETURNING *`,
+            [idcita]
+        );
+
+        const idusuarioPsico = await getUserIdForPsychologist(cita.idpsicologo);
+        if (idusuarioPsico) {
+            await db.none(
+                `INSERT INTO notificaciones (idemisor, idreceptor, mensaje) VALUES ($1, $2, $3)`,
+                [
+                    idusuario,
+                    idusuarioPsico,
+                    `${paciente.nombre} ${paciente.apellidop} canceló su cita del ${cita.fecha}.`,
+                ]
+            ).catch(() => {});
+        }
+
+        return res.status(200).json({ message: "Cita cancelada correctamente", cita: updated });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const calificarCita = async (req, res, next) => {
+    try {
+        const idusuario = req.userId;
+        const { idcita } = req.params;
+        const { puntuacion, comentario } = req.body;
+
+        const score = parseInt(puntuacion, 10);
+        if (isNaN(score) || score < 1 || score > 5) {
+            return res.status(400).json({ message: "La puntuación debe estar entre 1 y 5" });
+        }
+
+        const paciente = await db.oneOrNone(
+            `SELECT idpaciente FROM paciente WHERE idusuario = $1`,
+            [idusuario]
+        );
+        if (!paciente) {
+            return res.status(404).json({ message: "Paciente no encontrado" });
+        }
+
+        const cita = await db.oneOrNone(
+            `SELECT idcita, idpsicologo FROM cita WHERE idcita = $1 AND idpaciente = $2`,
+            [idcita, paciente.idpaciente]
+        );
+        if (!cita) {
+            return res.status(404).json({ message: "Cita no encontrada" });
+        }
+
+        const result = await db.one(
+            `INSERT INTO calificacion (idcita, idpaciente, idpsicologo, puntuacion, comentario)
+             VALUES ($1, $2, $3, $4, $5)
+             ON CONFLICT (idcita) DO UPDATE
+             SET puntuacion = EXCLUDED.puntuacion, comentario = EXCLUDED.comentario
+             RETURNING *`,
+            [cita.idcita, paciente.idpaciente, cita.idpsicologo, score, comentario || null]
+        );
+
+        return res.status(201).json({ message: "Calificación guardada correctamente", calificacion: result });
+    } catch (error) {
         next(error);
     }
 };

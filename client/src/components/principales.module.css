@@ -40,6 +40,32 @@
   object-fit: contain;
 }
 
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.navLink {
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ms-text-muted);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navLink:hover {
+  background-color: rgba(230, 232, 254, 0.65);
+  color: var(--ms-text);
+}
+
+.navLinkActive {
+  background-color: var(--ms-card);
+  color: var(--ms-primary);
+}
+
 .navActions {
   display: flex;
   align-items: center;
@@ -47,6 +73,7 @@
 }
 
 .iconBtn {
+  position: relative;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -57,6 +84,17 @@
   border: 1px solid rgba(107, 159, 223, 0.25);
   transition: background-color 0.2s ease, transform 0.15s ease,
     border-color 0.2s ease;
+}
+
+.unreadDot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--ms-primary);
+  border: 2px solid #ffffff;
 }
 
 .iconBtn:hover {

@@ -254,3 +254,232 @@ a {
   gap: 0.65rem;
   margin-top: 2rem;
 }
+
+/* Status pills */
+.ms-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ms-status-pendiente {
+  background-color: rgba(13, 110, 253, 0.12);
+  color: #0b5ed7;
+  border: 1px solid rgba(13, 110, 253, 0.26);
+}
+
+.ms-status-realizado {
+  background-color: rgba(25, 135, 84, 0.12);
+  color: #146c43;
+  border: 1px solid rgba(25, 135, 84, 0.25);
+}
+
+.ms-status-ausente {
+  background-color: rgba(255, 193, 7, 0.2);
+  color: #8a6400;
+  border: 1px solid rgba(255, 193, 7, 0.4);
+}
+
+.ms-status-cancelado {
+  background-color: rgba(220, 53, 69, 0.12);
+  color: #b02a37;
+  border: 1px solid rgba(220, 53, 69, 0.24);
+}
+
+/* Compact summary stats */
+.ms-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.ms-stat-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(28, 28, 28, 0.08);
+  border-radius: var(--ms-radius-md);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--ms-shadow-sm);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ms-stat-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ms-text-muted);
+}
+
+.ms-stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ms-text);
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 768px) {
+  .ms-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Filter chips */
+.ms-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.ms-chip {
+  border: 1px solid rgba(28, 28, 28, 0.12);
+  background-color: #ffffff;
+  color: var(--ms-text);
+  border-radius: 999px;
+  padding: 0.38rem 0.95rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.ms-chip:hover {
+  border-color: var(--ms-blue-mid);
+}
+
+.ms-chip-active {
+  background-color: var(--ms-primary);
+  border-color: var(--ms-primary);
+  color: #ffffff;
+}
+
+/* Toast notifications */
+.ms-toast-container {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-width: 360px;
+}
+
+.ms-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.05rem;
+  border-radius: var(--ms-radius-sm);
+  background-color: #ffffff;
+  color: var(--ms-text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-left: 4px solid var(--ms-primary);
+  box-shadow: var(--ms-shadow-md);
+  cursor: pointer;
+}
+
+.ms-toast-success {
+  border-left-color: #198754;
+}
+
+.ms-toast-error {
+  border-left-color: #dc3545;
+}
+
+.ms-toast-info {
+  border-left-color: var(--ms-primary);
+}
+
+.ms-toast-close {
+  border: none;
+  background: transparent;
+  color: var(--ms-text-muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+
+/* Lightweight confirmation modal */
+.ms-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background-color: rgba(28, 28, 28, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.ms-modal-card {
+  background-color: #ffffff;
+  border-radius: var(--ms-radius-md);
+  border: 1px solid var(--ms-card-border);
+  box-shadow: var(--ms-shadow-lg);
+  width: 100%;
+  max-width: 420px;
+  padding: 1.5rem;
+}
+
+/* Star rating */
+.ms-stars {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.ms-star-btn {
+  border: none;
+  background: transparent;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  color: rgba(28, 28, 28, 0.2);
+  padding: 0.1rem;
+  transition: transform 0.12s ease, color 0.12s ease;
+}
+
+.ms-star-btn:hover {
+  transform: scale(1.12);
+}
+
+.ms-star-active {
+  color: #f59e0b;
+}
+
+.ms-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background-color: rgba(255, 255, 255, 0.88);
+  color: var(--ms-text);
+  border: 1px solid rgba(107, 159, 223, 0.35);
+}
+
+@media print {
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  .card {
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border-color: #ddd !important;
+  }
+}

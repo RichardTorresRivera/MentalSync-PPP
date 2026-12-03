@@ -3,6 +3,7 @@
 -- ============================================================
 
 -- Limpiar tablas si existen (orden inverso a dependencias)
+DROP TABLE IF EXISTS calificacion CASCADE;
 DROP TABLE IF EXISTS notificaciones CASCADE;
 DROP TABLE IF EXISTS cita CASCADE;
 DROP TABLE IF EXISTS horario CASCADE;
@@ -104,6 +105,16 @@ CREATE TABLE notificaciones (
     fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE calificacion (
+    idcalificacion SERIAL PRIMARY KEY,
+    idcita INT NOT NULL UNIQUE REFERENCES cita(idcita) ON DELETE CASCADE,
+    idpaciente INT NOT NULL REFERENCES paciente(idpaciente) ON DELETE CASCADE,
+    idpsicologo INT NOT NULL REFERENCES psicologo(idpsicologo) ON DELETE CASCADE,
+    puntuacion INT NOT NULL CHECK (puntuacion BETWEEN 1 AND 5),
+    comentario TEXT,
+    fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- ============================================================
 -- 2. DATOS DE PRUEBA (SEED)
 -- ============================================================
@@ -188,3 +199,7 @@ INSERT INTO notificaciones (idemisor, idreceptor, mensaje) VALUES
 (4, 2, 'Tu cita ha sido marcada como realizada. Diagnóstico: Estrés laboral.'),
 (2, 4, 'Nueva cita con Ana García para evaluación psicológica.'),
 (3, 4, 'Nueva cita con Luis Mendoza por ansiedad ante exámenes universitarios.');
+
+-- Calificaciones de prueba
+INSERT INTO calificacion (idcita, idpaciente, idpsicologo, puntuacion, comentario) VALUES
+(1, 1, 1, 5, 'Excelente atención, muy claro y empático en las recomendaciones.');

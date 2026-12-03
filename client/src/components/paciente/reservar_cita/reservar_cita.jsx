@@ -11,6 +11,7 @@ import { psicologoRequest } from "../../../api/psicologos";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { createCitaRequest } from "../../../api/citas";
+import { useToast } from "../../../context/ToastContext";
 
 export function ReservaCita() {
   const { idpsicologo } = useParams();
@@ -23,6 +24,7 @@ export function ReservaCita() {
 
   const { register, handleSubmit } = useForm();
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const onSubmit = async (data) => {
     try {
@@ -30,13 +32,14 @@ export function ReservaCita() {
         ...data,
         idpsicologo,
       };
-      console.log(datosCompletos);
       await createCitaRequest(datosCompletos);
-      alert("Cita creada satisfactoriamente :)");
-      navigate("/principal");
+      showToast("Cita creada satisfactoriamente", "success");
+      navigate("/mis-citas");
     } catch (error) {
-      console.error("Error al actualizar cita: ", error);
-      alert(error.response.data.message);
+      showToast(
+        error?.response?.data?.message || "Error al crear la cita",
+        "error"
+      );
     }
   };
 

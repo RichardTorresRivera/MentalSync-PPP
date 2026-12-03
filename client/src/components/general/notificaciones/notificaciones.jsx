@@ -57,22 +57,35 @@ export function Notificaciones() {
         {ld ? (
           <div className="ms-state-box">Cargando ...</div>
         ) : error ? (
-          <div className="ms-state-box">{mensaje}</div>
-        ) : notificaciones.length === 0 ? (
+          <div className="card ms-card-surface p-5 text-center">
+            <b style={{ color: "var(--ms-text-muted)" }}>{mensaje}</b>
+          </div>
+        ) : !notificaciones || notificaciones.length === 0 ? (
           <div className="card ms-card-surface p-5 text-center">
             <b style={{ color: "var(--ms-text-muted)" }}>
               No hay notificaciones para mostrar
             </b>
           </div>
         ) : (
-          notificaciones.map((notificacion) => (
-            <PopNotif
-              key={notificacion.idnotificacion}
-              nombre={notificacion.titulo}
-              descripcion={notificacion.mensaje}
-              fecha={notificacion.fecha_creacion}
-            />
-          ))
+          notificaciones.map((notificacion) => {
+            const emisor =
+              user?.rol === "Psicologo"
+                ? `${notificacion.paciente_nombre || ""} ${
+                    notificacion.paciente_apellidop || ""
+                  }`.trim()
+                : `${notificacion.psicologo_nombre || ""} ${
+                    notificacion.psicologo_apellidop || ""
+                  }`.trim();
+
+            return (
+              <PopNotif
+                key={notificacion.idnotificaciones || notificacion.idnotificacion}
+                nombre={emisor || notificacion.titulo || "Notificación"}
+                descripcion={notificacion.mensaje}
+                fecha={notificacion.fecha_creacion}
+              />
+            );
+          })
         )}
       </section>
     </div>

@@ -7,116 +7,146 @@ import {
   PsicologoConFoto,
 } from "../../principales";
 import { LabelModifDatosSoloLectura } from "../../paciente/modificar_datos_paciente/modificar_datos_paciente";
-import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { perfilPsicologoRequest } from "../../../api/psicologos";
+import {
+  getEspFaltantesRequest,
+  getTurnosRequest,
+  perfilPsicologoRequest,
+  updateEspPsicologoRequest,
+  updatePsicologoRequest,
+  updateTurnosPsicologoRequest,
+} from "../../../api/psicologos";
+import { useToast } from "../../../context/ToastContext";
+
+const DIAS_DISPONIBLES = [
+  "Lunes",
+  "Martes",
+  "Miércoles",
+  "Jueves",
+  "Viernes",
+  "Sábado",
+];
+
+function formatearHora(hora) {
+  if (!hora) return "";
+  const [h, m] = hora.split(":");
+  const hNum = parseInt(h, 10);
+  const amPm = hNum >= 12 ? "PM" : "AM";
+  const hora12 = hNum % 12 || 12;
+  return `${hora12}:${m} ${amPm}`;
+}
 
 export function ModificarDatosPsicologo() {
-  const [psicologo, setPsicologo] = useState([]);
+  const { showToast } = useToast();
+  const [psicologo, setPsicologo] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+
   const [consultaOnline, setConsultaOnline] = useState(false);
   const [disponibilidad, setDisponibilidad] = useState(false);
   const [descripcion, setDescripcion] = useState("");
-  const [especialidad, setEspecialidad] = useState("");
 
+  const [especialidadesActuales, setEspecialidadesActuales] = useState([]);
+  const [especialidadesFaltantes, setEspecialidadesFaltantes] = useState([]);
+  const [especialidadSeleccionada, setEspecialidadSeleccionada] = useState("");
+
+  const [turnos, setTurnos] = useState([]);
+  const [horariosActuales, setHorariosActuales] = useState([]);
   const [diaSeleccionado, setDiaSeleccionado] = useState("");
-  const [nuevoHorario, setNuevoHorario] = useState("");
-  const [horarios, setHorarios] = useState({
-    Lunes: ["8:00 AM - 10:00 AM", "10:00 AM - 12:00 PM"],
-    Martes: ["12:00 PM - 14:00 PM", "14:00 PM - 16:00 PM"],
-    Miércoles: ["16:00 PM - 18:00 PM", "18:00 PM - 20:00 PM"],
-    Jueves: ["8:00 AM - 10:00 AM", "10:00 AM - 12:00 PM"],
-    Viernes: ["12:00 PM - 14:00 PM", "14:00 PM - 16:00 PM"],
-  });
+  const [turnoSeleccionado, setTurnoSeleccionado] = useState("");
 
-  const diasDisponibles = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
-  const opcionesHorarios = [
-    "8:00 AM - 10:00 AM",
-    "10:00 AM - 12:00 PM",
-    "12:00 PM - 14:00 PM",
-    "14:00 PM - 16:00 PM",
-    "16:00 PM - 18:00 PM",
-    "18:00 PM - 20:00 PM",
-  ];
+  const cargarDatos = async () => {
+    try {
+      setLoading(true);
+      const [perfilRes, faltantesRes, turnosRes] = await Promise.all([
+        perfilPsicologoRequest(),
+        getEspFaltantesRequest(),
+        getTurnosRequest(),
+      ]);
 
-  const [listaEspecialidades, setListaEspecialidades] = useState([
-    "Psicología Clínica",
-    "Psicología Educativa",
-    "Psicología Organizacional",
-    "Psicología Infantil",
-    "Terapia Familiar",
-  ]);
-  const [nuevaEspecialidad, setNuevaEspecialidad] = useState("");
-
-  const agregarEspecialidad = () => {
-    if (
-      nuevaEspecialidad.trim() !== "" &&
-      !listaEspecialidades.includes(nuevaEspecialidad)
-    ) {
-      setListaEspecialidades((prev) => [...prev, nuevaEspecialidad]);
-      setNuevaEspecialidad("");
-    } else {
-      alert("La especialidad ya existe o está vacía.");
+      const data = perfilRes.data;
+      setPsicologo(data);
+      setConsultaOnline(Boolean(data.consulta_online));
+      setDisponibilidad(Boolean(data.disponibilidad));
+      setDescripcion(data.descripcion || "");
+      setEspecialidadesActuales(data.especialidades || []);
+      setHorariosActuales(data.horarios || []);
+      setEspecialidadesFaltantes(faltantesRes.data || []);
+      setTurnos(turnosRes.data || []);
+    } catch {
+      showToast("Error al cargar el perfil", "error");
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    const obtenerPerfil = async () => {
-      try {
-        setLoading(true);
-        const psicologoResponse = await perfilPsicologoRequest();
-        setPsicologo(psicologoResponse.data);
-        setConsultaOnline(psicologoResponse.data.consulta_online);
-        setDisponibilidad(psicologoResponse.data.disponible);
-        setDescripcion(psicologoResponse.data.descripcion || "");
-        setEspecialidad(psicologoResponse.data.especialidad || "");
-      } catch (error) {
-        console.error("Error al cargar el perfil: ", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    obtenerPerfil();
+    cargarDatos();
   }, []);
 
-  const handleDiaChange = (e) => {
-    setDiaSeleccionado(e.target.value);
-  };
-
-  const handleNuevoHorarioChange = (e) => {
-    setNuevoHorario(e.target.value);
-  };
-
-  const agregarHorario = () => {
-    if (diaSeleccionado && nuevoHorario) {
-      setHorarios((prevHorarios) => ({
-        ...prevHorarios,
-        [diaSeleccionado]: [...prevHorarios[diaSeleccionado], nuevoHorario],
-      }));
-      setNuevoHorario("");
+  const agregarEspecialidad = async () => {
+    if (!especialidadSeleccionada) return;
+    try {
+      await updateEspPsicologoRequest([parseInt(especialidadSeleccionada, 10)]);
+      showToast("Especialidad agregada", "success");
+      setEspecialidadSeleccionada("");
+      await cargarDatos();
+    } catch (err) {
+      showToast(
+        err?.response?.data?.message || "Error al agregar especialidad",
+        "error"
+      );
     }
   };
 
-  const handleConsultaOnlineChange = (e) => {
-    setConsultaOnline(e.target.checked);
+  const agregarHorario = async () => {
+    if (!diaSeleccionado || !turnoSeleccionado) return;
+    try {
+      await updateTurnosPsicologoRequest([
+        {
+          idturno: parseInt(turnoSeleccionado, 10),
+          dia_semana: diaSeleccionado,
+        },
+      ]);
+      showToast("Horario agregado", "success");
+      setTurnoSeleccionado("");
+      await cargarDatos();
+    } catch (err) {
+      showToast(
+        err?.response?.data?.message || "Error al agregar horario",
+        "error"
+      );
+    }
   };
 
-  const handleDisponibilidadChange = (e) => {
-    setDisponibilidad(e.target.checked);
+  const handleGuardarPerfil = async (e) => {
+    e.preventDefault();
+    try {
+      setGuardando(true);
+      await updatePsicologoRequest({
+        disponibilidad,
+        foto: psicologo?.foto || null,
+        descripcion,
+        consulta_online: consultaOnline,
+      });
+      showToast("Cambios guardados correctamente", "success");
+    } catch (err) {
+      showToast(
+        err?.response?.data?.message || "Error al guardar cambios",
+        "error"
+      );
+    } finally {
+      setGuardando(false);
+    }
   };
 
-  const handleDescripcionChange = (e) => {
-    setDescripcion(e.target.value);
-  };
-
-  const handleEspecialidadChange = (e) => {
-    setEspecialidad(e.target.value);
-  };
+  const turnosDelDia =
+    horariosActuales.find((h) => h.dia === diaSeleccionado)?.turnos || [];
 
   return (
     <div className={styles.fondo}>
       <NavBarMental />
-      {loading ? (
+      {loading || !psicologo ? (
         <div className="ms-state-box">Cargando ...</div>
       ) : (
         <section className="ms-page-container">
@@ -128,7 +158,7 @@ export function ModificarDatosPsicologo() {
                 <div className="card-body p-4">
                   <PsicologoConFoto
                     foto={psicologo.foto}
-                    nombre={psicologo.nombre}
+                    nombre={`${psicologo.nombre} ${psicologo.apellidop}`}
                     identificador={psicologo.dni}
                   />
                 </div>
@@ -138,7 +168,7 @@ export function ModificarDatosPsicologo() {
             <div className="col-lg-9">
               <div className={`card ms-card-surface ${modi.myCard}`}>
                 <div className="card-body p-4 p-md-5">
-                  <form>
+                  <form onSubmit={handleGuardarPerfil}>
                     <div className="row g-3">
                       <div className="col-md-6">
                         <LabelModifDatosSoloLectura
@@ -163,41 +193,58 @@ export function ModificarDatosPsicologo() {
                           className="form-select mb-3"
                           id="dia"
                           value={diaSeleccionado}
-                          onChange={handleDiaChange}
+                          onChange={(e) => setDiaSeleccionado(e.target.value)}
                         >
                           <option value="">Selecciona un día</option>
-                          {diasDisponibles.map((dia) => (
+                          {DIAS_DISPONIBLES.map((dia) => (
                             <option key={dia} value={dia}>
                               {dia}
                             </option>
                           ))}
                         </select>
 
-                        <label htmlFor="horarios" className="form-label">
-                          Horarios disponibles
-                        </label>
-                        <ul className={modi.scheduleList}>
-                          {horarios[diaSeleccionado]?.map((horario, index) => (
-                            <li key={index} className="ms-badge-pill">
-                              {horario}
-                            </li>
-                          ))}
-                        </ul>
+                        {diaSeleccionado && (
+                          <>
+                            <label className="form-label">
+                              Horarios en {diaSeleccionado}
+                            </label>
+                            <ul className={modi.scheduleList}>
+                              {turnosDelDia.length === 0 ? (
+                                <li
+                                  className="small"
+                                  style={{ color: "var(--ms-text-muted)" }}
+                                >
+                                  Sin horarios registrados
+                                </li>
+                              ) : (
+                                turnosDelDia.map((t, idx) => (
+                                  <li key={idx} className="ms-badge-pill">
+                                    {formatearHora(t.hora_inicio)} -{" "}
+                                    {formatearHora(t.hora_fin)}
+                                  </li>
+                                ))
+                              )}
+                            </ul>
+                          </>
+                        )}
 
                         <label htmlFor="nuevoHorario" className="form-label">
-                          Añadir nuevo horario
+                          Añadir horario
                         </label>
                         <div className="input-group">
                           <select
                             className="form-select"
                             id="nuevoHorario"
-                            value={nuevoHorario}
-                            onChange={handleNuevoHorarioChange}
+                            value={turnoSeleccionado}
+                            onChange={(e) =>
+                              setTurnoSeleccionado(e.target.value)
+                            }
                           >
-                            <option value="">Selecciona un horario</option>
-                            {opcionesHorarios.map((horario) => (
-                              <option key={horario} value={horario}>
-                                {horario}
+                            <option value="">Selecciona un turno</option>
+                            {turnos.map((t) => (
+                              <option key={t.idturno} value={t.idturno}>
+                                {formatearHora(t.hora_inicio)} -{" "}
+                                {formatearHora(t.hora_fin)}
                               </option>
                             ))}
                           </select>
@@ -205,23 +252,25 @@ export function ModificarDatosPsicologo() {
                             type="button"
                             className="btn btn-primary"
                             onClick={agregarHorario}
-                            disabled={!diaSeleccionado || !nuevoHorario}
+                            disabled={!diaSeleccionado || !turnoSeleccionado}
                           >
-                            Agregar horario
+                            Agregar
                           </button>
                         </div>
                       </div>
 
                       <div className="col-md-6">
                         <label className="form-label">Opciones</label>
-                        <ul className="list-group">
+                        <ul className="list-group mb-3">
                           <li className="list-group-item">
                             <input
                               className="form-check-input me-3"
                               type="checkbox"
                               id="secondCheckbox"
                               checked={consultaOnline}
-                              onChange={handleConsultaOnlineChange}
+                              onChange={(e) =>
+                                setConsultaOnline(e.target.checked)
+                              }
                             />
                             <label
                               className="form-check-label"
@@ -236,7 +285,9 @@ export function ModificarDatosPsicologo() {
                               type="checkbox"
                               id="firstCheckbox"
                               checked={disponibilidad}
-                              onChange={handleDisponibilidadChange}
+                              onChange={(e) =>
+                                setDisponibilidad(e.target.checked)
+                              }
                             />
                             <label
                               className="form-check-label"
@@ -246,10 +297,47 @@ export function ModificarDatosPsicologo() {
                             </label>
                           </li>
                         </ul>
+
+                        <label className="form-label">Especialidades</label>
+                        <ul className={modi.scheduleList}>
+                          {especialidadesActuales.map((esp, idx) => (
+                            <li key={idx} className="ms-badge-pill">
+                              {esp.nombre}
+                            </li>
+                          ))}
+                        </ul>
+
+                        <div className="input-group">
+                          <select
+                            className="form-select"
+                            value={especialidadSeleccionada}
+                            onChange={(e) =>
+                              setEspecialidadSeleccionada(e.target.value)
+                            }
+                          >
+                            <option value="">Añadir especialidad</option>
+                            {especialidadesFaltantes.map((esp) => (
+                              <option
+                                key={esp.idespecialidad}
+                                value={esp.idespecialidad}
+                              >
+                                {esp.nombre}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={agregarEspecialidad}
+                            disabled={!especialidadSeleccionada}
+                          >
+                            Agregar
+                          </button>
+                        </div>
                       </div>
                     </div>
 
-                    <div className="mb-3">
+                    <div className="mb-4">
                       <label htmlFor="descripcion" className="form-label">
                         Descripción
                       </label>
@@ -258,63 +346,15 @@ export function ModificarDatosPsicologo() {
                         id="descripcion"
                         rows="4"
                         value={descripcion}
-                        onChange={handleDescripcionChange}
+                        onChange={(e) => setDescripcion(e.target.value)}
                       ></textarea>
                     </div>
 
-                    <div className="row g-3 mb-4">
-                      <div className="col-md-6">
-                        <label htmlFor="especialidad" className="form-label">
-                          Especialidad
-                        </label>
-                        <select
-                          className="form-select"
-                          id="especialidad"
-                          value={especialidad}
-                          onChange={handleEspecialidadChange}
-                        >
-                          <option value="">Selecciona una especialidad</option>
-                          {listaEspecialidades.map((esp, index) => (
-                            <option key={index} value={esp}>
-                              {esp}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="col-md-6">
-                        <label
-                          htmlFor="nuevaEspecialidad"
-                          className="form-label"
-                        >
-                          Añadir nueva especialidad
-                        </label>
-                        <div className="input-group">
-                          <input
-                            type="text"
-                            className="form-control"
-                            id="nuevaEspecialidad"
-                            placeholder="Nueva especialidad"
-                            value={nuevaEspecialidad}
-                            onChange={(e) =>
-                              setNuevaEspecialidad(e.target.value)
-                            }
-                          />
-                          <button
-                            type="button"
-                            className="btn btn-primary"
-                            onClick={agregarEspecialidad}
-                          >
-                            Agregar
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="d-flex justify-content-end pt-2">
-                      <Link to={"/mis-pacientes"}>
-                        <BotonAccion nombre="Guardar Cambios" />
-                      </Link>
+                    <div className="d-flex justify-content-end pt-1">
+                      <BotonAccion
+                        nombre={guardando ? "Guardando..." : "Guardar Cambios"}
+                        disabled={guardando}
+                      />
                     </div>
                   </form>
                 </div>

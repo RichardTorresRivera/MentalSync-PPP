@@ -12,6 +12,7 @@ import {
   putPacienteRequest,
 } from "../../../api/pacientes";
 import { useForm } from "react-hook-form";
+import { useToast } from "../../../context/ToastContext";
 
 export function LabelModifDatosSoloLectura(props) {
   return (
@@ -49,6 +50,7 @@ export function ModificarDatosPaciente() {
   } = useFetchData([perfilPacienteRequest]);
 
   const navigate = useNavigate();
+  const { showToast } = useToast();
 
   const {
     register,
@@ -59,14 +61,18 @@ export function ModificarDatosPaciente() {
   } = useForm();
 
   const onSubmit = async (data) => {
-    console.log(data);
     try {
-      await putPacienteRequest(data);
-      alert("Usuario paciente actualizado correctamente");
+      await putPacienteRequest({
+        correo: data.correo,
+        contrasenia: data.password,
+      });
+      showToast("Datos actualizados correctamente", "success");
       navigate("/principal");
     } catch (error) {
-      console.error("Error al actualizar usuario: ", error);
-      alert("Hubo un error: ", error);
+      showToast(
+        error?.response?.data?.message || "Hubo un error al actualizar",
+        "error"
+      );
       reset();
     }
   };

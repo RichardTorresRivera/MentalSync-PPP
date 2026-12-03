@@ -11,6 +11,7 @@ import { useFetchData } from "../../../hooks/useFetchData";
 import { citaRequest, putCitaRequest } from "../../../api/citas";
 import { diagnosticosRequest } from "../../../api/diagnostico";
 import { useForm } from "react-hook-form";
+import { useToast } from "../../../context/ToastContext";
 
 export function GenerarDiagnostico() {
   const { idcita } = useParams();
@@ -24,16 +25,18 @@ export function GenerarDiagnostico() {
   } = useFetchData([() => citaRequest(idcita), diagnosticosRequest]);
 
   const { register, handleSubmit } = useForm();
+  const { showToast } = useToast();
 
   const onSubmit = async (data) => {
-    console.log(data);
     try {
       await putCitaRequest(idcita, data);
-      alert("Cita actualizada correctamente");
+      showToast("Diagnóstico guardado correctamente", "success");
       navigate("/mis-pacientes");
     } catch (error) {
-      console.error("Error al actualizar cita: ", error);
-      alert("Hubo un error al actualizar la cita ...");
+      showToast(
+        error?.response?.data?.message || "Error al actualizar la cita",
+        "error"
+      );
     }
   };
 

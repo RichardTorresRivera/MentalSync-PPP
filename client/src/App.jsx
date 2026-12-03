@@ -1,13 +1,15 @@
-import { AuthProvider } from './context/AuthContext'
-import Rutas from './routes/index.routes'
+import { AuthProvider } from "./context/AuthContext";
+import { ToastProvider } from "./context/ToastContext";
+import Rutas from "./routes/index.routes";
 
 function App() {
-
   return (
-    <AuthProvider>
-      <Rutas />
-    </AuthProvider>
-  )
+    <ToastProvider>
+      <AuthProvider>
+        <Rutas />
+      </AuthProvider>
+    </ToastProvider>
+  );
 }
 
-export default App
+export default App;
