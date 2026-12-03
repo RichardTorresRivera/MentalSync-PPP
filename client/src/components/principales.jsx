@@ -94,6 +94,8 @@ export function InfoPsicologo(props) {
             <img
               src={props.foto}
               alt="Psicólogo"
+              loading="lazy"
+              decoding="async"
               className={`mb-3 ${styles.logoPsico}`}
             />
             <h5 className={styles.profileName}>{props.nombre}</h5>
@@ -260,6 +262,8 @@ export function PacienteConFoto(props) {
       <img
         src={props.foto}
         alt="Paciente"
+        loading="lazy"
+        decoding="async"
         className={`mb-3 ${styles.logoPsico}`}
       />
       <h5 className={styles.profileName}>{props.nombre}</h5>
@@ -280,6 +284,8 @@ export function PsicologoConFoto(props) {
       <img
         src={props.foto}
         alt="Psicólogo"
+        loading="lazy"
+        decoding="async"
         className={`mb-3 ${styles.logoPsico}`}
       />
       <h5 className={styles.profileName}>{props.nombre}</h5>

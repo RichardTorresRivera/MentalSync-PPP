@@ -4,8 +4,6 @@ import Loading from '../pages/Loading';
 
 export const PrivateRoute = ({ requiredRole }) => {
   const { user, isAuthenticated, loading } = useAuth();
-  console.log(user);
-  console.log(isAuthenticated);
 
   if (loading) return <Loading />;
   

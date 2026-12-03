@@ -13,11 +13,9 @@ export const useFetchData = (apiCalls) => {
       try {
         const response = await Promise.all(apiCalls.map((call) => call()));
         const results = response.map((res) => res.data);
-        console.log(results);
         setData(results);
       } catch (error) {
         setError(true);
-        console.log(error);
         setMensaje(error?.response?.data?.message || "Ocurrió un error inesperado");
       } finally {
         setLoading(false);

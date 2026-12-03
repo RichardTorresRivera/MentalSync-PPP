@@ -2,10 +2,9 @@
   position: sticky;
   top: 0;
   z-index: 1030;
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background-color: #ffffff;
   border-bottom: 1px solid rgba(28, 28, 28, 0.08);
+  box-shadow: 0 2px 8px rgba(28, 28, 28, 0.04);
   padding: 0.6rem 0;
 }
 
@@ -104,11 +103,12 @@
   border-radius: var(--ms-radius-md) !important;
   border: 1px solid var(--ms-card-border) !important;
   box-shadow: var(--ms-shadow-sm);
+  transition: transform 0.16s ease, border-color 0.16s ease;
 }
 
 .myCardInfoPsico:hover {
   transform: translateY(-2px);
-  box-shadow: var(--ms-shadow-md);
+  border-color: rgba(107, 159, 223, 0.55) !important;
 }
 
 .psicoCardLayout {

@@ -1,7 +1,21 @@
+import { lazy } from "react";
 import { Route } from "react-router-dom";
-import { ListaPsicologos } from "../components/administrador/lista_psicologos/lista_psicologos";
-import { AgregarPsicologo } from "../components/administrador/agregar_psicologo/agregar_psicologo";
-import { ModificarPsicoAdmin } from "../components/administrador/modificar_psico/mofificar_psico";
+
+const ListaPsicologos = lazy(() =>
+  import("../components/administrador/lista_psicologos/lista_psicologos").then(
+    (m) => ({ default: m.ListaPsicologos })
+  )
+);
+const AgregarPsicologo = lazy(() =>
+  import(
+    "../components/administrador/agregar_psicologo/agregar_psicologo"
+  ).then((m) => ({ default: m.AgregarPsicologo }))
+);
+const ModificarPsicoAdmin = lazy(() =>
+  import("../components/administrador/modificar_psico/mofificar_psico").then(
+    (m) => ({ default: m.ModificarPsicoAdmin })
+  )
+);
 
 export default function RutasAdmin() {
   return (
@@ -12,7 +26,6 @@ export default function RutasAdmin() {
         path="/modificar-datos-psicologo/:idpsicologo"
         element={<ModificarPsicoAdmin />}
       />
-      {/* <Route path='/notificaciones' element={ <Notificaciones /> } /> */}
     </>
   );
 }
