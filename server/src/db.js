@@ -7,10 +7,15 @@ const pgp = pgPromise({
   },
 });
 
-// Trabajar DB en remoto
+// Configuración de conexión (desactiva SSL en localhost)
+const isLocalDB =
+  !DB_URL ||
+  DB_URL.includes("localhost") ||
+  DB_URL.includes("127.0.0.1");
+
 const dbConfig = {
   connectionString: DB_URL,
-  ssl: { rejectUnauthorized: false },
+  ssl: isLocalDB ? false : { rejectUnauthorized: false },
   max: 10,
   idleTimeoutMillis: 30000,
   keepAlive: true,

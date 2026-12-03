@@ -14,7 +14,6 @@ import { createCitaRequest } from "../../../api/citas";
 
 export function ReservaCita() {
   const { idpsicologo } = useParams();
-  // Peticion de datos
   const {
     data: [psicologo],
     loading,
@@ -22,18 +21,14 @@ export function ReservaCita() {
     mensaje,
   } = useFetchData([() => psicologoRequest(idpsicologo)]);
 
-  // Configurar useForm
   const { register, handleSubmit } = useForm();
-
-  // Redireccion
   const navigate = useNavigate();
 
-  // Envio del form con idpsicologo
   const onSubmit = async (data) => {
     try {
       const datosCompletos = {
-        ...data, // Datos del formulario
-        idpsicologo, // Agregar el idpsicologo desde useParams
+        ...data,
+        idpsicologo,
       };
       console.log(datosCompletos);
       await createCitaRequest(datosCompletos);
@@ -45,10 +40,8 @@ export function ReservaCita() {
     }
   };
 
-  // Estado para días y horarios
   const [diaSeleccionado, setDiaSeleccionado] = useState("");
 
-  // Generar opciones de días y horarios dinámicamente
   const diasDisponibles =
     psicologo?.horarios.map((horario) => horario.dia) || [];
 
@@ -63,12 +56,10 @@ export function ReservaCita() {
       return acc;
     }, {}) || {};
 
-  // Manejadores de cambios
   const handleDiaChange = (e) => {
     setDiaSeleccionado(e.target.value);
   };
 
-  // Formatear hora a formato legible
   function formatearHora(hora) {
     const [h, m] = hora.split(":");
     const amPm = h >= 12 ? "PM" : "AM";
@@ -77,111 +68,106 @@ export function ReservaCita() {
   }
 
   return (
-    <div className={`${styles.fondo}`}>
+    <div className={styles.fondo}>
       <NavBarMental />
       {loading ? (
-        <b>Cargando ...</b>
+        <div className="ms-state-box">Cargando ...</div>
       ) : error ? (
-        <b>{mensaje}</b>
+        <div className="ms-state-box">{mensaje}</div>
       ) : (
-        <section>
-          <div className="container-fluid">
-            <div className="row ms-4">
-              <div className="col-12">
-                <NombrePantalla nombre="Reservar cita" />
-                <div className="row mb-3 d-flex justify-content-center">
-                  <InputInfoConLabel
-                    propiedad="Nombre"
-                    ejemplo={psicologo.nombre}
-                  />
-                  <InputInfoConLabel
-                    propiedad="Apellidos"
-                    ejemplo={psicologo.apellidop + " " + psicologo.apellidom}
-                  />
-                </div>
-                <form onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row mb-3 d-flex justify-content-center">
-                    <div className="col-5">
-                      <label htmlFor="dia" className="form-label">
-                        Día de atención
-                      </label>
-                      <select
-                        className="form-select"
-                        id="dia"
-                        value={diaSeleccionado}
-                        onChange={handleDiaChange}
-                      >
-                        <option value="">Selecciona un día</option>
-                        {diasDisponibles.map((dia) => (
-                          <option key={dia} value={dia}>
-                            {dia}
+        <section className="ms-page-container" style={{ maxWidth: "820px" }}>
+          <NombrePantalla nombre="Reservar cita" />
+          <div className="card ms-card-surface">
+            <div className="card-body p-4 p-md-5">
+              <div className="row g-3 mb-3">
+                <InputInfoConLabel
+                  propiedad="Nombre"
+                  ejemplo={psicologo.nombre}
+                />
+                <InputInfoConLabel
+                  propiedad="Apellidos"
+                  ejemplo={psicologo.apellidop + " " + psicologo.apellidom}
+                />
+              </div>
+
+              <form onSubmit={handleSubmit(onSubmit)}>
+                <div className="row g-3 mb-3">
+                  <div className="col-md-6">
+                    <label htmlFor="dia" className="form-label">
+                      Día de atención
+                    </label>
+                    <select
+                      className="form-select"
+                      id="dia"
+                      value={diaSeleccionado}
+                      onChange={handleDiaChange}
+                    >
+                      <option value="">Selecciona un día</option>
+                      {diasDisponibles.map((dia) => (
+                        <option key={dia} value={dia}>
+                          {dia}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="col-md-6">
+                    <label htmlFor="horario" className="form-label">
+                      Horario disponible
+                    </label>
+                    <select
+                      className="form-select"
+                      id="horario"
+                      disabled={!diaSeleccionado}
+                      {...register("idhorario", { required: true })}
+                    >
+                      <option value="">Selecciona un horario</option>
+                      {diaSeleccionado &&
+                        horariosPorDia[diaSeleccionado]?.map((horario) => (
+                          <option
+                            key={horario.idhorario}
+                            value={horario.idhorario}
+                          >
+                            {horario.rango}
                           </option>
                         ))}
-                      </select>
-                    </div>
-                    <div className="col-5">
-                      <label htmlFor="horario" className="form-label">
-                        Horario disponible
-                      </label>
-                      <select
-                        className="form-select"
-                        id="horario"
-                        disabled={!diaSeleccionado}
-                        {...register("idhorario", { required: true })}
-                      >
-                        <option value="">Selecciona un horario</option>
-                        {diaSeleccionado &&
-                          horariosPorDia[diaSeleccionado]?.map((horario) => (
-                            <option
-                              key={horario.idhorario}
-                              value={horario.idhorario}
-                            >
-                              {horario.rango}
-                            </option>
-                          ))}
-                      </select>
-                    </div>
+                    </select>
                   </div>
-                  <div className="row mb-3 d-flex justify-content-center">
-                    <div className="col-10">
-                      <label htmlFor="descripcion" className="form-label">
-                        Motivo
-                      </label>
-                      <textarea
-                        className="form-control"
-                        id="descripcion"
-                        rows="4"
-                        maxLength="255"
-                        placeholder="Ingrese el motivo de la cita"
-                        {...register("motivo", { required: true })}
-                      ></textarea>
-                    </div>
+                </div>
+
+                <div className="mb-3">
+                  <label htmlFor="descripcion" className="form-label">
+                    Motivo
+                  </label>
+                  <textarea
+                    className="form-control"
+                    id="descripcion"
+                    rows="4"
+                    maxLength="255"
+                    placeholder="Ingrese el motivo de la cita"
+                    {...register("motivo", { required: true })}
+                  ></textarea>
+                </div>
+
+                <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-2">
+                  <div className="form-check m-0">
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      id="secondCheckbox"
+                      {...register("online")}
+                    />
+                    <label
+                      className="form-check-label ms-1 fw-medium"
+                      htmlFor="secondCheckbox"
+                    >
+                      Consulta Online
+                    </label>
                   </div>
-                  <div className="row mb-3 d-flex justify-content-center">
-                    <div className="col-10">
-                      <div className="form-check">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          id="secondCheckbox"
-                          {...register("online")}
-                        />
-                        <label
-                          className="form-check-label"
-                          htmlFor="secondCheckbox"
-                        >
-                          Consulta Online
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="row mb-4">
-                    <div className="col-10 d-flex justify-content-end">
-                      <BotonAccion nombre="Completar cita" />
-                    </div>
-                  </div>
-                </form>
-              </div>
+
+                  <BotonAccion nombre="Completar cita" />
+                </div>
+              </form>
             </div>
           </div>
         </section>

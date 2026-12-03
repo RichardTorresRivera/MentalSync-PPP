@@ -8,14 +8,11 @@ import { useEffect } from "react";
 
 export function FormInicioSesion({ error, onSubmit, register, errors }) {
   return (
-    <div className="col-6">
-      {<div className="text-center text-danger">{error}</div>}
-      <h2 className={`text-center mb-4 ${styles.subtitle}`}>Iniciar sesión</h2>
-      <form
-        className="row g-3 d-flex flex-column align-items-center"
-        onSubmit={onSubmit}
-      >
-        <div className="col-6">
+    <div className={styles.formCard}>
+      <h2 className={`text-center ${styles.subtitle}`}>Iniciar sesión</h2>
+      {error && <div className={styles.alertError}>{error}</div>}
+      <form className="d-flex flex-column gap-3" onSubmit={onSubmit}>
+        <div>
           <label htmlFor="inputEmail4" className="form-label">
             Correo electrónico
           </label>
@@ -25,9 +22,14 @@ export function FormInicioSesion({ error, onSubmit, register, errors }) {
             id="inputEmail4"
             {...register("correo", { required: true })}
           />
-          {errors.correo && <p className="text-danger">Correo es requerido</p>}
+          {errors.correo && (
+            <p className={`text-danger ${styles.errorText}`}>
+              Correo es requerido
+            </p>
+          )}
         </div>
-        <div className="col-6">
+
+        <div>
           <label htmlFor="inputPassword4" className="form-label">
             Contraseña
           </label>
@@ -38,19 +40,21 @@ export function FormInicioSesion({ error, onSubmit, register, errors }) {
             {...register("contrasenia", { required: true })}
           />
           {errors.contrasenia && (
-            <p className="text-danger">Constraseña es requerida</p>
+            <p className={`text-danger ${styles.errorText}`}>
+              Contraseña es requerida
+            </p>
           )}
         </div>
-        <div className="col-6">
-          <label htmlFor="inputPassword4" className="form-label">
-            ¿No tiene una cuenta?
-            <Link to="/crear-cuenta" className="ms-2">
-              <b>Cree una</b>
-            </Link>
-          </label>
-        </div>
-        <div className="col-12 text-center">
+
+        <div className="d-grid mt-2">
           <BotonAccion nombre="Ingresar" />
+        </div>
+
+        <div className={styles.authFooterLink}>
+          ¿No tiene una cuenta?
+          <Link to="/crear-cuenta" className="ms-2">
+            Cree una
+          </Link>
         </div>
       </form>
     </div>
@@ -102,18 +106,20 @@ export function Inicio() {
   }, [isAuthenticated]);
 
   return (
-    <div className={`container-fluid ${styles.containerFluid}`}>
-      <div className="row align-items-center justify-content-center vh-100">
-        <div className="col-6 text-center">
+    <div className={styles.containerFluid}>
+      <div className={styles.authShell}>
+        <div className={styles.brandPane}>
           <img src={logoMental} alt="Logo" className={styles.logo} />
           <h1 className={styles.title}>MentalSync</h1>
         </div>
-        <FormInicioSesion
-          error={error}
-          onSubmit={onSubmit}
-          register={register}
-          errors={errors}
-        />
+        <div className={styles.formColumn}>
+          <FormInicioSesion
+            error={error}
+            onSubmit={onSubmit}
+            register={register}
+            errors={errors}
+          />
+        </div>
       </div>
     </div>
   );

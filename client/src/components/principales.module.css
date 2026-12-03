@@ -1,25 +1,195 @@
+.navbarModern {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(28, 28, 28, 0.08);
+  padding: 0.6rem 0;
+}
+
+.navInner {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ms-text);
+  text-decoration: none;
+}
+
+.brandLink:hover {
+  color: var(--ms-text);
+}
+
 .logoNav {
-  height: 50px;
-  margin-right: 10px;
+  height: 36px;
+  width: 36px;
+  object-fit: contain;
+}
+
+.navActions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.iconBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(230, 232, 254, 0.72);
+  border: 1px solid rgba(107, 159, 223, 0.25);
+  transition: background-color 0.2s ease, transform 0.15s ease,
+    border-color 0.2s ease;
+}
+
+.iconBtn:hover {
+  background-color: var(--ms-card);
+  border-color: var(--ms-blue-mid);
+  transform: translateY(-1px);
+}
+
+.iconImg {
+  height: 20px;
+  width: 20px;
+  object-fit: contain;
 }
 
 .logoPsico {
-  height: 150px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 18px rgba(28, 28, 28, 0.08);
+  background-color: rgba(255, 255, 255, 0.85);
 }
 
 .fondo {
-  background-color: rgb(228, 228, 227);
+  background-color: var(--ms-bg);
   min-height: 100vh;
-  min-width: 100vw;
+  width: 100%;
+}
+
+.pageTitle {
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ms-text);
+  margin: 0 0 1.25rem 0;
 }
 
 .myCardInfoPsico {
-  background-color: #e6e8fe !important;
-  width: 60%;
-  margin: auto;
+  background-color: var(--ms-card) !important;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto 1.25rem auto;
+  border-radius: var(--ms-radius-md) !important;
+  border: 1px solid var(--ms-card-border) !important;
+  box-shadow: var(--ms-shadow-sm);
+}
+
+.myCardInfoPsico:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ms-shadow-md);
+}
+
+.psicoCardLayout {
+  display: flex;
+  align-items: stretch;
+  gap: 1.5rem;
+  padding: 0.4rem;
+}
+
+.psicoProfileCol {
+  flex: 0 0 185px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-right: 1.25rem;
+  border-right: 1px solid rgba(107, 159, 223, 0.25);
+}
+
+.psicoDetailsCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.psicoMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .myCardAgregar {
-  background-color: #e6e8fe !important;
-  margin: auto;
+  background-color: var(--ms-card) !important;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.myCard {
+  background-color: var(--ms-card) !important;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.profileName {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ms-text);
+  margin-bottom: 0.2rem;
+}
+
+.profileSub {
+  font-size: 0.84rem;
+  color: var(--ms-text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.profileDate {
+  font-size: 0.84rem;
+  color: var(--ms-text);
+  background-color: rgba(255, 255, 255, 0.68);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .psicoCardLayout {
+    flex-direction: column;
+  }
+
+  .psicoProfileCol {
+    flex: none;
+    padding-right: 0;
+    padding-bottom: 1rem;
+    border-right: none;
+    border-bottom: 1px solid rgba(107, 159, 223, 0.25);
+  }
 }

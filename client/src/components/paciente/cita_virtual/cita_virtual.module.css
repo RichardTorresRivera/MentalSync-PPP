@@ -1,5 +1,5 @@
-.myCard{
-    background-color: #e6e8fe !important;
-    width: 60%;
-    margin: auto;
+.myCard {
+  background-color: var(--ms-card) !important;
+  width: 100%;
+  margin: 0 auto;
 }

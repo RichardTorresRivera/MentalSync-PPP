@@ -1,20 +1,11 @@
-.logoNav{
-    height: 50px;
-    margin-right: 10px;
+.fondo {
+  background-color: var(--ms-bg);
+  min-height: 100vh;
+  width: 100%;
 }
 
-.logoPsico{
-    height: 150px;
-}
-
-.fondo{
-    background-color: rgb(228, 228, 227);
-    min-height: 100vh;
-    min-width: 100vw;
-}
-
-.myCard{
-    background-color: #e6e8fe !important;
-    width: 80%;
-    margin: auto;
+.myCard {
+  background-color: var(--ms-card) !important;
+  width: 100%;
+  margin: 0 auto;
 }

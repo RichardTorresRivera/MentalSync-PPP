@@ -14,7 +14,6 @@ import { usePagination } from "../../../hooks/usePagination";
 import { pacientesPsicologoRequest } from "../../../api/citas";
 
 export function MisPacientes() {
-  // Peticion de datos
   const {
     data: [pacientes],
     loading,
@@ -22,7 +21,6 @@ export function MisPacientes() {
     mensaje,
   } = useFetchData([pacientesPsicologoRequest]);
 
-  // Filtros
   const [filtroNombre, setFiltroNombre] = useState("");
   const [filtroEstado, setFiltroEstado] = useState("");
 
@@ -36,7 +34,6 @@ export function MisPacientes() {
     setFiltroEstado(e.target.value);
   };
 
-  // Filtrar pacientes
   const datosFiltrados = (pacientes || []).filter((pac) => {
     const coincideNombre = pac.nombre
       .toLowerCase()
@@ -46,7 +43,6 @@ export function MisPacientes() {
     return coincideNombre && coincideEstado;
   });
 
-  // Paginacion
   const itemsPerPage = 9;
   const {
     currentData,
@@ -58,103 +54,100 @@ export function MisPacientes() {
   } = usePagination(datosFiltrados, itemsPerPage);
 
   return (
-    <div className={`${styles.fondo}`}>
+    <div className={styles.fondo}>
       <NavBarMental />
       {loading ? (
-        <b>Cargando ...</b>
+        <div className="ms-state-box">Cargando ...</div>
       ) : error ? (
-        <b>{mensaje}</b>
+        <div className="ms-state-box">{mensaje}</div>
       ) : (
-        <section>
-          <div className="container-fluid">
-            <div className="row ms-4">
-              <div className="col-12">
-                <NombrePantalla nombre="Mis pacientes" />
-                <form>
-                  <div className="row mb-4">
-                    <div className="col-3">
-                      <InputInfoSinLabel onChange={handleFiltroNombreChange} />
-                    </div>
-                    <div className="col-3">
-                      <select
-                        className="form-select"
-                        value={filtroEstado}
-                        onChange={handleFiltroEstadoChange}
-                      >
-                        <option value="">Estado</option>
-                        <option value="Pendiente">Pendiente</option>
-                        <option value="Ausente">Ausente</option>
-                        <option value="Realizado">Realizado</option>
-                      </select>
-                    </div>
-                    <div className="col-1">
-                      <BotonAccion nombre="Buscar" />
-                    </div>
-                  </div>
-                </form>
-              </div>
-            </div>
-            <div className={`row justify-content-center`}>
-              <div className="col-12 d-flex justify-content-center">
-                {currentData.map((paciente) => (
-                  <div className="col-3" key={paciente.idpaciente}>
-                    <div className={`card ${mis.myCard} mb-3`}>
-                      <div className="card-body">
-                        <div className="row align-items-center">
-                          <div className="col-12 text-center">
-                            <PacienteConFoto
-                              foto={paciente.foto}
-                              nombre={
-                                paciente.nombre + " " + paciente.apellidop
-                              }
-                              dni={paciente.dni}
-                              labelFecha={
-                                paciente.estado === "Pendiente"
-                                  ? "Proxima cita"
-                                  : "Última cita"
-                              }
-                              fecha={paciente.fecha}
-                            />
-                            <Link
-                              to={
-                                paciente.estado === "Pendiente"
-                                  ? `/generar-diagnostico/${paciente.idcita}`
-                                  : `/historia-clinica/${paciente.idpaciente}`
-                              }
-                            >
-                              <BotonAccion
-                                nombre={
-                                  paciente.estado === "Pendiente"
-                                    ? "Generar diagnóstico"
-                                    : "Ver historia clínica"
-                                }
-                              />
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+        <section className="ms-page-container">
+          <NombrePantalla nombre="Mis pacientes" />
 
-              <div className="d-flex p-2 justify-content-center gap-2">
-                <button
-                  className="btn btn-light"
-                  onClick={handlePreviousPage}
-                  disabled={page === 1}
+          <form
+            className="ms-toolbar"
+            onSubmit={(e) => e.preventDefault()}
+          >
+            <div className="row g-3 align-items-center">
+              <div className="col-12 col-md-5">
+                <InputInfoSinLabel
+                  value={filtroNombre}
+                  placeholder="Buscar por nombre"
+                  onChange={handleFiltroNombreChange}
+                />
+              </div>
+              <div className="col-12 col-md-4">
+                <select
+                  className="form-select"
+                  value={filtroEstado}
+                  onChange={handleFiltroEstadoChange}
                 >
-                  Anterior
-                </button>
-                <button
-                  className="btn btn-light"
-                  onClick={handleNextPage}
-                  disabled={endIndex >= datosFiltrados.length}
-                >
-                  Siguiente
-                </button>
+                  <option value="">Estado</option>
+                  <option value="Pendiente">Pendiente</option>
+                  <option value="Ausente">Ausente</option>
+                  <option value="Realizado">Realizado</option>
+                </select>
+              </div>
+              <div className="col-12 col-md-3 d-flex justify-content-md-end">
+                <BotonAccion nombre="Buscar" />
               </div>
             </div>
+          </form>
+
+          <div className="row g-4">
+            {currentData.map((paciente) => (
+              <div className="col-12 col-md-6 col-lg-4" key={paciente.idpaciente}>
+                <div className={`card ms-card-surface ms-card-hover ${mis.myCard}`}>
+                  <div className="card-body p-4 d-flex flex-column justify-content-between align-items-center text-center">
+                    <PacienteConFoto
+                      foto={paciente.foto}
+                      nombre={paciente.nombre + " " + paciente.apellidop}
+                      dni={paciente.dni}
+                      labelFecha={
+                        paciente.estado === "Pendiente"
+                          ? "Proxima cita"
+                          : "Última cita"
+                      }
+                      fecha={paciente.fecha}
+                    />
+                    <div className="pt-2">
+                      <Link
+                        to={
+                          paciente.estado === "Pendiente"
+                            ? `/generar-diagnostico/${paciente.idcita}`
+                            : `/historia-clinica/${paciente.idpaciente}`
+                        }
+                      >
+                        <BotonAccion
+                          nombre={
+                            paciente.estado === "Pendiente"
+                              ? "Generar diagnóstico"
+                              : "Ver historia clínica"
+                          }
+                        />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="ms-pagination">
+            <button
+              className="btn btn-light"
+              onClick={handlePreviousPage}
+              disabled={page === 1}
+            >
+              Anterior
+            </button>
+            <button
+              className="btn btn-light"
+              onClick={handleNextPage}
+              disabled={endIndex >= datosFiltrados.length}
+            >
+              Siguiente
+            </button>
           </div>
         </section>
       )}

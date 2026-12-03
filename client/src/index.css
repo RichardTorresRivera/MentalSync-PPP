@@ -1,1 +1,254 @@
-/* @import "bootstrap/scss/bootstrap.scss"; */
+:root {
+  /* Preserved MentalSync Color Palette */
+  --ms-bg: #e4e4e3;
+  --ms-card: #e6e8fe;
+  --ms-card-border: rgba(107, 159, 223, 0.24);
+  --ms-surface: #ffffff;
+  --ms-surface-soft: rgba(255, 255, 255, 0.72);
+  --ms-primary: #0d6efd;
+  --ms-primary-hover: #0b5ed7;
+  --ms-blue-mid: #6b9fdf;
+  --ms-blue-light: #b2d3f5;
+  --ms-blue-teal: #97c8db;
+  --ms-gradient: linear-gradient(
+    135deg,
+    rgba(178, 211, 245, 1) 0%,
+    rgba(107, 159, 223, 1) 54%,
+    rgba(151, 200, 219, 1) 100%
+  );
+  --ms-text: #1c1c1c;
+  --ms-text-muted: #5a6270;
+  --ms-radius-sm: 10px;
+  --ms-radius-md: 16px;
+  --ms-radius-lg: 22px;
+  --ms-shadow-sm: 0 2px 10px rgba(28, 28, 28, 0.05);
+  --ms-shadow-md: 0 10px 28px rgba(28, 28, 28, 0.08);
+  --ms-shadow-lg: 0 20px 44px rgba(28, 28, 28, 0.12);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, sans-serif;
+  color: var(--ms-text);
+  background-color: var(--ms-bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a {
+  text-decoration: none;
+}
+
+/* Modernized Bootstrap overrides preserving palette */
+.card {
+  border-radius: var(--ms-radius-md);
+  border: 1px solid var(--ms-card-border);
+  box-shadow: var(--ms-shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control,
+.form-select {
+  border-radius: var(--ms-radius-sm);
+  border: 1px solid rgba(28, 28, 28, 0.14);
+  background-color: rgba(255, 255, 255, 0.92);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.93rem;
+  color: var(--ms-text);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ms-blue-mid);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(107, 159, 223, 0.24);
+}
+
+.form-control:read-only,
+.form-control:disabled {
+  background-color: rgba(255, 255, 255, 0.6);
+  color: var(--ms-text-muted);
+}
+
+.form-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ms-text);
+  margin-bottom: 0.35rem;
+}
+
+.form-check-input {
+  cursor: pointer;
+  border-color: rgba(28, 28, 28, 0.28);
+}
+
+.form-check-input:checked {
+  background-color: var(--ms-primary);
+  border-color: var(--ms-primary);
+}
+
+.btn {
+  border-radius: var(--ms-radius-sm);
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.55rem 1.25rem;
+  letter-spacing: 0.01em;
+  transition: transform 0.15s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background-color: var(--ms-primary);
+  border-color: var(--ms-primary);
+  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.22);
+}
+
+.btn-primary:hover {
+  background-color: var(--ms-primary-hover);
+  border-color: var(--ms-primary-hover);
+  box-shadow: 0 6px 16px rgba(13, 110, 253, 0.3);
+}
+
+.btn-dark {
+  background-color: var(--ms-text);
+  border-color: var(--ms-text);
+  box-shadow: 0 4px 12px rgba(28, 28, 28, 0.16);
+}
+
+.btn-dark:hover {
+  background-color: #2f333a;
+  border-color: #2f333a;
+}
+
+.btn-light {
+  background-color: var(--ms-surface);
+  border: 1px solid rgba(28, 28, 28, 0.12);
+  color: var(--ms-text);
+}
+
+.btn-light:hover:not(:disabled) {
+  background-color: #f4f6fc;
+  border-color: var(--ms-blue-mid);
+  color: var(--ms-text);
+}
+
+.list-group {
+  border-radius: var(--ms-radius-sm);
+  overflow: hidden;
+  border: 1px solid rgba(28, 28, 28, 0.1);
+}
+
+.list-group-item {
+  background-color: rgba(255, 255, 255, 0.82);
+  border-color: rgba(28, 28, 28, 0.08);
+  padding: 0.65rem 1rem;
+  font-size: 0.92rem;
+}
+
+/* Clean modern tables inside cards */
+.table {
+  --bs-table-bg: transparent;
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+
+.table thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ms-text-muted);
+  font-weight: 700;
+  border-bottom: 1.5px solid rgba(107, 159, 223, 0.35);
+  padding: 0.85rem 0.9rem;
+  white-space: nowrap;
+}
+
+.table tbody td,
+.table tbody th {
+  padding: 0.9rem;
+  border-bottom: 1px solid rgba(28, 28, 28, 0.07);
+  font-size: 0.92rem;
+  color: var(--ms-text);
+}
+
+.table tbody tr:last-child td,
+.table tbody tr:last-child th {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.48);
+}
+
+/* Shared layout utilities */
+.ms-page-container {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 3rem;
+}
+
+.ms-toolbar {
+  background-color: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(28, 28, 28, 0.08);
+  border-radius: var(--ms-radius-md);
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--ms-shadow-sm);
+}
+
+.ms-card-surface {
+  background-color: var(--ms-card) !important;
+  border-radius: var(--ms-radius-md) !important;
+  border: 1px solid var(--ms-card-border) !important;
+  box-shadow: var(--ms-shadow-sm);
+}
+
+.ms-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ms-shadow-md);
+}
+
+.ms-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background-color: rgba(255, 255, 255, 0.78);
+  color: var(--ms-text);
+  border: 1px solid rgba(107, 159, 223, 0.35);
+}
+
+.ms-state-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+  color: var(--ms-text-muted);
+  font-weight: 600;
+}
+
+.ms-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 2rem;
+}

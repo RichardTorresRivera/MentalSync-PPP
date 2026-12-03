@@ -15,10 +15,10 @@ import {
 
 export function TablaHistClin({ citas, paciente }) {
   return (
-    <div className={`card ${his.myCard} mb-3`}>
-      <div className="card-body">
-        <div className="row align-items-center">
-          <div className="col-3 text-center">
+    <div className={`card ms-card-surface ${his.myCard}`}>
+      <div className="card-body p-4">
+        <div className="row g-4 align-items-start">
+          <div className="col-lg-3 text-center">
             <PacienteConFoto
               nombre={paciente.nombre + " " + paciente.apellidop}
               foto={paciente.foto}
@@ -29,35 +29,35 @@ export function TablaHistClin({ citas, paciente }) {
               fecha={paciente.fecha}
             />
           </div>
-          <div className="col-9">
-            <table className="table w-90">
-              <thead>
-                <tr>
-                  <th scope="col">Fecha</th>
-                  <th scope="col">Hora</th>
-                  <th scope="col">Motivo</th>
-                  <th scope="col">Diagnóstico</th>
-                  <th scope="col">Notas</th>
-                </tr>
-              </thead>
-              <tbody>
-                {citas.map((cita) => (
-                  <tr key={cita.idcita}>
-                    <td>{cita.fecha}</td>
-                    <td>{cita.hora}</td>
-                    <td>{cita.motivo}</td>
-                    <td>{cita.diagnostico}</td>
-                    <td>{cita.comentario}</td>
+          <div className="col-lg-9">
+            <div className="table-responsive">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Hora</th>
+                    <th scope="col">Motivo</th>
+                    <th scope="col">Diagnóstico</th>
+                    <th scope="col">Notas</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="row m-2">
-              <div className="col-12 d-flex justify-content-end">
-                <Link to="/mis-pacientes">
-                  <BotonAccion nombre="Regresar" />
-                </Link>
-              </div>
+                </thead>
+                <tbody>
+                  {citas.map((cita) => (
+                    <tr key={cita.idcita}>
+                      <td className="text-nowrap">{cita.fecha}</td>
+                      <td className="text-nowrap">{cita.hora}</td>
+                      <td>{cita.motivo}</td>
+                      <td>{cita.diagnostico}</td>
+                      <td>{cita.comentario}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="d-flex justify-content-end pt-4">
+              <Link to="/mis-pacientes">
+                <BotonAccion nombre="Regresar" />
+              </Link>
             </div>
           </div>
         </div>
@@ -67,9 +67,7 @@ export function TablaHistClin({ citas, paciente }) {
 }
 
 export function HistoriaClinica() {
-  // Obtener el parametro
   const { idpaciente } = useParams();
-  // Peticion de datos
   const {
     data: [citas, paciente],
     loading,
@@ -81,30 +79,24 @@ export function HistoriaClinica() {
   ]);
 
   return (
-    <div className={`${styles.fondo}`}>
+    <div className={styles.fondo}>
       <NavBarMental />
       {loading ? (
-        <b>Cargando ...</b>
+        <div className="ms-state-box">Cargando ...</div>
       ) : error ? (
-        <b>{mensaje}</b>
+        <div className="ms-state-box">{mensaje}</div>
       ) : (
-        <section>
-          <div className="container-fluid">
-            <div className="row ms-4">
-              <div className="col-12">
-                <NombrePantalla nombre="Historia clínica" />
-              </div>
+        <section className="ms-page-container">
+          <NombrePantalla nombre="Historia clínica" />
+          {citas.length === 0 ? (
+            <div className="card ms-card-surface p-5 text-center">
+              <p className="mb-0 fw-semibold" style={{ color: "var(--ms-text-muted)" }}>
+                El paciente no tiene citas
+              </p>
             </div>
-            <div className="row justify-content-center ">
-              <div className="col-12">
-                {citas.length === 0 ? (
-                  <p>El paciente no tiene citas</p>
-                ) : (
-                  <TablaHistClin citas={citas} paciente={paciente[0]} />
-                )}
-              </div>
-            </div>
-          </div>
+          ) : (
+            <TablaHistClin citas={citas} paciente={paciente[0]} />
+          )}
         </section>
       )}
     </div>

@@ -29,39 +29,28 @@ export function NavBarMental() {
   }
 
   return (
-    <nav className="navbar bg-body-tertiary">
-      <div className="container-fluid d-flex align-items-center">
-        {/* Logo y título */}
-        <Link className="navbar-brand d-flex align-items-center" to={ruta}>
-          <img
-            src={logoMental}
-            alt="Logo"
-            className={`d-inline-block align-text-top ${styles.logoNav}`}
-          />
-          MentalSync
+    <nav className={styles.navbarModern}>
+      <div className={styles.navInner}>
+        <Link className={styles.brandLink} to={ruta}>
+          <img src={logoMental} alt="Logo" className={styles.logoNav} />
+          <span>MentalSync</span>
         </Link>
-  
-        {/* Íconos de notificaciones y usuario */}
-        <div className="col-6 d-flex justify-content-end">
-          <Link to="/notificaciones">
-            <img
-              src={logoCampana}
-              alt="Campana"
-              className={`${styles.logoNav}`}
-            />
+
+        <div className={styles.navActions}>
+          <Link
+            to="/notificaciones"
+            className={styles.iconBtn}
+            title="Notificaciones"
+          >
+            <img src={logoCampana} alt="Campana" className={styles.iconImg} />
           </Link>
-  
-          <Link to={ruta2}>
-            <img
-              src={logoUsuario}
-              alt="Usuario"
-              className={`${styles.logoNav}`}
-            />
+
+          <Link to={ruta2} className={styles.iconBtn} title="Perfil">
+            <img src={logoUsuario} alt="Usuario" className={styles.iconImg} />
           </Link>
-  
-          {/* Botón de cerrar sesión */}
+
           <button
-            className="btn btn-primary ms-3"
+            className="btn btn-primary ms-1"
             onClick={() => {
               logout();
             }}
@@ -79,18 +68,14 @@ export function NavBarAdmin() {
   let ruta = "/lista-psicologos";
 
   return (
-    <nav className="navbar bg-body-tertiary">
-      <div className="container-fluid d-flex align-items-center">
-        <Link className="navbar-brand d-flex align-items-center" to={ruta}>
-          <img
-            src={logoMental}
-            alt="Logo"
-            className={`d-inline-block align-text-top ${styles.logoNav}`}
-          />
-          MentalSync
+    <nav className={styles.navbarModern}>
+      <div className={styles.navInner}>
+        <Link className={styles.brandLink} to={ruta}>
+          <img src={logoMental} alt="Logo" className={styles.logoNav} />
+          <span>MentalSync</span>
         </Link>
 
-        <div className="col-6 d-flex justify-content-end">
+        <div className={styles.navActions}>
           <Link className="btn btn-primary" to="/" onClick={() => logout()}>
             Cerrar sesión
           </Link>
@@ -102,44 +87,43 @@ export function NavBarAdmin() {
 
 export function InfoPsicologo(props) {
   return (
-    <div className={`card ${styles.myCardInfoPsico} mb-3`}>
-      <div className="card-body">
-        <div className="row">
-          {/* Imagen y datos básicos */}
-          <div className="col-3 text-center">
+    <div className={`card ${styles.myCardInfoPsico}`}>
+      <div className="card-body p-4">
+        <div className={styles.psicoCardLayout}>
+          <div className={styles.psicoProfileCol}>
             <img
               src={props.foto}
               alt="Psicólogo"
-              className={`mx-auto mb-3 ${styles.logoPsico}`}
+              className={`mb-3 ${styles.logoPsico}`}
             />
-            <h5 className="card-title">{props.nombre}</h5>
-            <h6 className="card-subtitle mb-2 text-body-secondary">
-              DNI: {props.dni}
-            </h6>
+            <h5 className={styles.profileName}>{props.nombre}</h5>
+            <h6 className={styles.profileSub}>DNI: {props.dni}</h6>
           </div>
 
-          {/* Detalles del psicólogo */}
-          <div className="col-9 d-flex flex-column justify-content-between">
-            <p className="card-text">{props.descripcion}</p>
+          <div className={styles.psicoDetailsCol}>
+            <div>
+              <p className="mb-3" style={{ lineHeight: 1.55 }}>
+                {props.descripcion}
+              </p>
 
-            {/* Listado de especialidades */}
-            <p className="card-text">
-              <strong>Especialidades:</strong>{" "}
-              {props.especialidades.length > 0
-                ? props.especialidades
-                    .map((especialidad) => especialidad.nombre)
-                    .join(", ")
-                : "No especificadas"}
-            </p>
+              <div className={styles.psicoMetaRow}>
+                <span className="ms-badge-pill">
+                  <strong className="me-1">Especialidades:</strong>
+                  {props.especialidades.length > 0
+                    ? props.especialidades
+                        .map((especialidad) => especialidad.nombre)
+                        .join(", ")
+                    : "No especificadas"}
+                </span>
 
-            {/* Consulta Online */}
-            <p className="card-text">
-              <strong>Consulta Online:</strong>{" "}
-              {props.consulta_online ? "Sí" : "No"}
-            </p>
+                <span className="ms-badge-pill">
+                  <strong className="me-1">Consulta Online:</strong>
+                  {props.consulta_online ? "Sí" : "No"}
+                </span>
+              </div>
+            </div>
 
-            {/* Botón para reservar cita */}
-            <div className="d-flex justify-content-end">
+            <div className="d-flex justify-content-end pt-2">
               <Link to={`/reserva-cita/${props.idpsicologo}`}>
                 <BotonAccion nombre="Reservar cita" />
               </Link>
@@ -156,6 +140,7 @@ export function InputInfoSinLabel(props) {
     <input
       type="text"
       className="form-control"
+      value={props.value}
       placeholder={props.placeholder}
       onChange={props.onChange}
     />
@@ -164,14 +149,13 @@ export function InputInfoSinLabel(props) {
 
 export function InputInfoConLabel(props) {
   return (
-    <div className="col-5 ms-5">
-      <label hmtlfor="exampleInputEmail1" className="form-label">
-        {props.propiedad}
-      </label>
+    <div className="col-md-6">
+      <label className="form-label">{props.propiedad}</label>
       <input
         type="text"
-        className={`form-control w-75`}
+        className="form-control"
         placeholder={`${props.ejemplo}`}
+        readOnly
       />
     </div>
   );
@@ -179,13 +163,11 @@ export function InputInfoConLabel(props) {
 
 export function InputInfoConLabelDoce(props) {
   return (
-    <div className="col-12 mb-3">
-      <label htmlFor="exampleInputEmail1" className="form-label">
-        {props.propiedad}
-      </label>
+    <div className="mb-3">
+      <label className="form-label">{props.propiedad}</label>
       <input
         type="text"
-        className={`form-control w-75`}
+        className="form-control"
         placeholder={`${props.ejemplo}`}
       />
     </div>
@@ -194,11 +176,9 @@ export function InputInfoConLabelDoce(props) {
 
 export function SelectInfoConLabel(props) {
   return (
-    <div className="col-5 ms-5">
-      <label htmlFor="exampleInputEmail1" className="form-label">
-        {props.propiedad}
-      </label>
-      <select className="form-select w-75">
+    <div className="col-md-6">
+      <label className="form-label">{props.propiedad}</label>
+      <select className="form-select">
         <option value="1">{props.valor1}</option>
         <option value="2">{props.valor2}</option>
         <option value="3">{props.valor3}</option>
@@ -211,11 +191,9 @@ export function SelectInfoConLabel(props) {
 
 export function SelectInfoConLabelDoce(props) {
   return (
-    <div className="col-12 mb-3">
-      <label htmlfor="exampleInputEmail1" className="form-label">
-        {props.propiedad}
-      </label>
-      <select className="form-select w-75">
+    <div className="mb-3">
+      <label className="form-label">{props.propiedad}</label>
+      <select className="form-select">
         <option value="1">{props.valor1}</option>
         <option value="2">{props.valor2}</option>
         <option value="3">{props.valor3}</option>
@@ -257,36 +235,40 @@ export function BotonAccion(props) {
 }
 
 export function NombrePantalla(props) {
-  return <h2 className="mb-3 mt-3">{props.nombre}</h2>;
+  return <h2 className={styles.pageTitle}>{props.nombre}</h2>;
 }
 
 export function EnlaceLabel(props) {
   return (
-    <div>
+    <div className="mb-3">
       <label className="form-label">Enlace</label>
-      <a className={`form-control mb-3`}>{props.enlace}</a>
+      <a
+        href={props.enlace}
+        target="_blank"
+        rel="noreferrer"
+        className="form-control text-truncate d-block"
+      >
+        {props.enlace}
+      </a>
     </div>
   );
 }
 
 export function PacienteConFoto(props) {
   return (
-    <div>
+    <div className="d-flex flex-column align-items-center text-center">
       <img
         src={props.foto}
-        alt="Psicólogo"
+        alt="Paciente"
         className={`mb-3 ${styles.logoPsico}`}
       />
-      <h5 className="card-title">{props.nombre}</h5>
-      <h6 className="card-subtitle mb-2 text-body-secondary">
-        DNI: {props.dni}
-      </h6>
-      {/* Renderizar <p> solo si labelFecha y fecha están definidos */}
+      <h5 className={styles.profileName}>{props.nombre}</h5>
+      <h6 className={styles.profileSub}>DNI: {props.dni}</h6>
       {props.labelFecha && props.fecha && (
-        <p>
+        <span className={styles.profileDate}>
           <b>{props.labelFecha + ": "}</b>
           {props.fecha}
-        </p>
+        </span>
       )}
     </div>
   );
@@ -294,16 +276,14 @@ export function PacienteConFoto(props) {
 
 export function PsicologoConFoto(props) {
   return (
-    <div>
+    <div className="d-flex flex-column align-items-center text-center">
       <img
         src={props.foto}
         alt="Psicólogo"
         className={`mb-3 ${styles.logoPsico}`}
       />
-      <h5 className="card-title">{props.nombre}</h5>
-      <h6 className="card-subtitle mb-2 text-body-secondary">
-        DNI: {props.identificador}
-      </h6>
+      <h5 className={styles.profileName}>{props.nombre}</h5>
+      <h6 className={styles.profileSub}>DNI: {props.identificador}</h6>
     </div>
   );
 }

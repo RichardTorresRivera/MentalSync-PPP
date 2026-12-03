@@ -6,13 +6,11 @@ import { Link } from "react-router-dom";
 
 export function LabelMbTres(props) {
   return (
-    <div>
-      <label for="exampleInputEmail1" className="form-label">
-        {props.propiedad}
-      </label>
+    <div className="mb-3">
+      <label className="form-label">{props.propiedad}</label>
       <input
         type="text"
-        className={`form-control mb-3`}
+        className="form-control"
         placeholder={`${props.ejemplo}`}
       />
     </div>
@@ -21,35 +19,29 @@ export function LabelMbTres(props) {
 
 export function CardPago() {
   return (
-    <div className={`card ${met.myCard}`}>
-      <div className="card-body">
+    <div className={`card ms-card-surface ${met.myCard}`}>
+      <div className="card-body p-4 p-md-5">
         <form>
-          <div className="row m-2">
-            <div className="col-12">
-              <LabelMbTres
-                propiedad="Nombre del titular"
-                ejemplo="Juan Perez"
-              />
-              <LabelMbTres
-                propiedad="Número de tarjeta"
-                ejemplo="@example.com"
-              />
+          <LabelMbTres propiedad="Nombre del titular" ejemplo="Juan Perez" />
+          <LabelMbTres propiedad="Número de tarjeta" ejemplo="@example.com" />
+          <div className="row g-3">
+            <div className="col-md-7">
               <LabelMbTres
                 propiedad="Fecha de vencimiento (MM/YYYY)"
                 ejemplo="1111 - 1111 - 1111 - 1111"
               />
+            </div>
+            <div className="col-md-5">
               <LabelMbTres
                 propiedad="Código de seguridad (CVV)"
                 ejemplo="111"
               />
             </div>
           </div>
-          <div className="row m-2">
-            <div className="col-12 d-flex justify-content-end">
-              <Link to="/cita-reservada">
-                <BotonAccion nombre="Realizar pago" />
-              </Link>
-            </div>
+          <div className="d-flex justify-content-end pt-2">
+            <Link to="/cita-reservada">
+              <BotonAccion nombre="Realizar pago" />
+            </Link>
           </div>
         </form>
       </div>
@@ -59,27 +51,21 @@ export function CardPago() {
 
 export function MetodoPago() {
   return (
-    <div className={`${styles.fondo}`}>
+    <div className={styles.fondo}>
       <NavBarMental />
 
-      <section>
-        <div className="container-fluid">
-          <div className="row ms-4">
-            <div className="col-12">
-              <NombrePantalla nombre="Método de pago" />
-              <div className="row mb-5">
-                <div className="col-5 ms-5 d-flex justify-content-center align-items-center">
-                  <img
-                    src={MetPago}
-                    alt="MétodoPago"
-                    className={`${met.imagenPago}`}
-                  />
-                </div>
-                <div className="col-5 ms-5">
-                  <CardPago />
-                </div>
-              </div>
-            </div>
+      <section className="ms-page-container" style={{ maxWidth: "980px" }}>
+        <NombrePantalla nombre="Método de pago" />
+        <div className="row g-4 align-items-center">
+          <div className="col-md-5 d-flex justify-content-center">
+            <img
+              src={MetPago}
+              alt="MétodoPago"
+              className={met.imagenPago}
+            />
+          </div>
+          <div className="col-md-7">
+            <CardPago />
           </div>
         </div>
       </section>

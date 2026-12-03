@@ -13,13 +13,9 @@ import { diagnosticosRequest } from "../../../api/diagnostico";
 import { useForm } from "react-hook-form";
 
 export function GenerarDiagnostico() {
-  // Obtener el parametro de cita
   const { idcita } = useParams();
-
-  // Redireccion
   const navigate = useNavigate();
 
-  // Peticion de datos
   const {
     data: [cita, diagnosticos],
     loading,
@@ -27,10 +23,8 @@ export function GenerarDiagnostico() {
     mensaje,
   } = useFetchData([() => citaRequest(idcita), diagnosticosRequest]);
 
-  // Configurar useForm
   const { register, handleSubmit } = useForm();
 
-  // Envio del formulario
   const onSubmit = async (data) => {
     console.log(data);
     try {
@@ -44,128 +38,110 @@ export function GenerarDiagnostico() {
   };
 
   return (
-    <div className={`${styles.fondo}`}>
+    <div className={styles.fondo}>
       <NavBarMental />
       {loading ? (
-        <b>Cargando ...</b>
+        <div className="ms-state-box">Cargando ...</div>
       ) : error ? (
-        <b>{mensaje}</b>
+        <div className="ms-state-box">{mensaje}</div>
       ) : (
-        <section>
-          <div className="container-fluid">
-            <div className="row ms-4">
-              <div className="col-12">
-                <NombrePantalla nombre="Generar diagnóstico" />
-              </div>
-            </div>
+        <section className="ms-page-container" style={{ maxWidth: "1000px" }}>
+          <NombrePantalla nombre="Generar diagnóstico" />
 
-            <div className="row">
-              <div className="col-12">
-                <div className={`${gen.myInfo}`}>
-                  <p>
-                    <b>Motivo: </b>
-                    {cita.motivo}
-                  </p>
-                  <p>
-                    <b>Fecha y hora: </b>
-                    {cita.fecha + " " + cita.hora}
-                  </p>
-                  <p>
-                    <b>Online: </b>
-                    {cita.online ? "Si" : "No"}
-                  </p>
+          <div className={gen.myInfo}>
+            <p>
+              <b>Motivo: </b>
+              {cita.motivo}
+            </p>
+            <p>
+              <b>Fecha y hora: </b>
+              {cita.fecha + " " + cita.hora}
+            </p>
+            <p>
+              <b>Online: </b>
+              {cita.online ? "Si" : "No"}
+            </p>
+          </div>
+
+          <div className={`card ms-card-surface ${gen.myCard}`}>
+            <div className="card-body p-4 p-md-5">
+              <div className="row g-4 align-items-start">
+                <div className="col-lg-4 text-center">
+                  <PacienteConFoto
+                    foto={cita.foto_paciente}
+                    nombre={
+                      cita.nombre_paciente + " " + cita.apellidop_paciente
+                    }
+                    dni={cita.dni_paciente}
+                  />
+                  <div className="mt-3">
+                    <Link to={`/historia-clinica/${cita.idpaciente}`}>
+                      <BotonAccion nombre="Ver historia clínica" />
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            </div>
 
-            <div className="row justify-content-center ">
-              <div className="col-12">
-                <div className={`card ${gen.myCard} mb-3`}>
-                  <div className="card-body">
-                    <div className="row align-items-center">
-                      <div className="col-3 text-center">
-                        <PacienteConFoto
-                          foto={cita.foto_paciente}
-                          nombre={
-                            cita.nombre_paciente + " " + cita.apellidop_paciente
-                          }
-                          dni={cita.dni_paciente}
-                        />
-                        <Link to={`/historia-clinica/${cita.idpaciente}`}>
-                          <BotonAccion nombre="Ver historia clínica" />
-                        </Link>
+                <div className="col-lg-8">
+                  <form onSubmit={handleSubmit(onSubmit)}>
+                    <div className="row g-3 mb-3">
+                      <div className="col-md-6">
+                        <label htmlFor="selectDiagnostico" className="form-label">
+                          Diagnóstico
+                        </label>
+                        <select
+                          id="selectDiagnostico"
+                          className="form-select"
+                          {...register("iddiagnostico", {
+                            required: true,
+                          })}
+                        >
+                          <option value="">Seleccione un diagnóstico</option>
+                          {diagnosticos.map((dg) => (
+                            <option
+                              key={dg.iddiagnostico}
+                              value={dg.iddiagnostico}
+                            >
+                              {dg.nombre}
+                            </option>
+                          ))}
+                        </select>
                       </div>
-                      <div className="col-9">
-                        <form onSubmit={handleSubmit(onSubmit)}>
-                          <div className="row justify-content-center">
-                            <div className="col-8">
-                              {/* Diagnostico */}
-                              <label
-                                htmlFor="exampleInputEmail1"
-                                className="form-label text-center d-block"
-                              >
-                                Diagnóstico
-                              </label>
-                              <select
-                                className="form-select mb-4"
-                                {...register("iddiagnostico", {
-                                  required: true,
-                                })}
-                              >
-                                <option value="">
-                                  Seleccione un diagnóstico
-                                </option>
-                                {diagnosticos.map((dg) => (
-                                  <option
-                                    key={dg.iddiagnostico}
-                                    value={dg.iddiagnostico}
-                                  >
-                                    {dg.nombre}
-                                  </option>
-                                ))}
-                              </select>
-                              {/* Estado */}
-                              <label
-                                htmlFor="exampleInputEmail1"
-                                className="form-label text-center d-block"
-                              >
-                                Estado
-                              </label>
-                              <select
-                                className="form-select mb-4"
-                                {...register("estado", { required: true })}
-                              >
-                                <option value="">Seleccione el estado</option>
-                                <option value="Pendiente">Pendiente</option>
-                                <option value="Ausente">Ausente</option>
-                                <option value="Realizado">Realizado</option>
-                              </select>
-                              {/* Comentario */}
-                              <label
-                                htmlFor="exampleInputEmail1"
-                                className="form-label text-center d-block"
-                              >
-                                Comentarios
-                              </label>
-                              <div className="form-floating mb-4">
-                                <textarea
-                                  className="form-control h-50"
-                                  {...register("comentario", {
-                                    required: true,
-                                  })}
-                                ></textarea>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="row m-2">
-                            <div className="col-12 d-flex justify-content-end">
-                              <BotonAccion nombre="Aceptar" />
-                            </div>
-                          </div>
-                        </form>
+
+                      <div className="col-md-6">
+                        <label htmlFor="selectEstado" className="form-label">
+                          Estado
+                        </label>
+                        <select
+                          id="selectEstado"
+                          className="form-select"
+                          {...register("estado", { required: true })}
+                        >
+                          <option value="">Seleccione el estado</option>
+                          <option value="Pendiente">Pendiente</option>
+                          <option value="Ausente">Ausente</option>
+                          <option value="Realizado">Realizado</option>
+                        </select>
                       </div>
                     </div>
-                  </div>
+
+                    <div className="mb-4">
+                      <label htmlFor="textareaComentarios" className="form-label">
+                        Comentarios
+                      </label>
+                      <textarea
+                        id="textareaComentarios"
+                        className="form-control"
+                        rows="4"
+                        {...register("comentario", {
+                          required: true,
+                        })}
+                      ></textarea>
+                    </div>
+
+                    <div className="d-flex justify-content-end">
+                      <BotonAccion nombre="Aceptar" />
+                    </div>
+                  </form>
                 </div>
               </div>
             </div>

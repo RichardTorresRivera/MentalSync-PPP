@@ -5,7 +5,19 @@
 Asegúrate de tener instalados estos elementos:
 
 - [Node.js](https://nodejs.org/)
+- [PostgreSQL](https://www.postgresql.org/download/)
 - [Git](https://git-scm.com/downloads)
+
+### Configurar la Base de Datos
+
+1. Copia `.env.example` a `.env` en la raíz del proyecto y coloca tus credenciales locales de PostgreSQL (`DB_URL`, `DB_USER`, `DB_PASSWORD`).
+2. Crea la estructura de la base de datos junto con los datos de muestra ejecutando:
+
+   ```bash
+   npm run db:init
+   ```
+
+   *(Alternativamente, puedes ejecutar manualmente el archivo `database/mentalsync.sql` desde pgAdmin o `psql` sobre una base de datos llamada `mentalsync`.)*
 
 ### Cómo levantar el proyecto localmente
 

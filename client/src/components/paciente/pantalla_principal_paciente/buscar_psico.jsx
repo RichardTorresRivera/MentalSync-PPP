@@ -13,7 +13,6 @@ import { useFetchData } from "../../../hooks/useFetchData";
 import { usePagination } from "../../../hooks/usePagination";
 
 export function BuscarPsico() {
-  // Peticion de datos
   const {
     data: [especialidades, psicologos],
     loading,
@@ -21,7 +20,6 @@ export function BuscarPsico() {
     mensaje,
   } = useFetchData([especialidesRequest, psicologosRequest]);
 
-  // Filtros
   const [filtroNombre, setFiltroNombre] = useState("");
   const [filtroEspecialidad, setFiltroEspecialidad] = useState("");
   const [filtroConsultaOnline, setFiltroConsultaOnline] = useState(false);
@@ -41,7 +39,6 @@ export function BuscarPsico() {
     setFiltroConsultaOnline(e.target.checked);
   };
 
-  // Filtrar psicologos
   const datosFiltrados = (psicologos || []).filter((psico) => {
     const coincideNombre = psico.nombre
       .toLowerCase()
@@ -54,7 +51,6 @@ export function BuscarPsico() {
     return coincideNombre && coincideEspecialidad && coincideConsultaOnline;
   });
 
-  // Paginacion
   const itemsPerPage = 10;
   const {
     currentData,
@@ -66,110 +62,100 @@ export function BuscarPsico() {
   } = usePagination(datosFiltrados, itemsPerPage);
 
   return (
-    <div className={`${styles.fondo}`}>
+    <div className={styles.fondo}>
       <NavBarMental />
       {loading ? (
-        <b>Cargando...</b>
+        <div className="ms-state-box">Cargando...</div>
       ) : error ? (
-        <b>{mensaje}</b>
+        <div className="ms-state-box">{mensaje}</div>
       ) : (
-        <>
-          <section>
-            <div className="container-fluid">
-              <div className="row ms-4">
-                <div className="col-12">
-                  <NombrePantalla nombre="Buscar psicólogo" />
-                  <form>
-                    <div className="row mb-4">
-                      {/* Filtro por nombre */}
-                      <div className="col-3">
-                        <InputInfoSinLabel
-                          value={filtroNombre}
-                          onChange={handleFiltroNombreChange}
-                          placeholder="Buscar por nombre"
-                        />
-                      </div>
+        <section className="ms-page-container">
+          <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+            <div style={{ marginBottom: "-1.25rem" }}>
+              <NombrePantalla nombre="Buscar psicólogo" />
+            </div>
+            <Link to="/mis-citas" className="btn btn-dark">
+              Mis citas
+            </Link>
+          </div>
 
-                      {/* Filtro por especialidad */}
-                      <div className="col-3">
-                        <select
-                          className="form-select"
-                          value={filtroEspecialidad}
-                          onChange={handleFiltroEspecialidadChange}
-                        >
-                          <option value="">Todas las especialidades</option>
-                          {especialidades.map((esp) => (
-                            <option key={esp.idespecialidad} value={esp.nombre}>
-                              {esp.nombre}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      {/* Filtro por consulta online */}
-                      <div className="col-2 mt-2">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          id="online"
-                          checked={filtroConsultaOnline}
-                          onChange={handleFiltroConsultaOnlineChange}
-                        />
-                        <label
-                          className="form-check-label ms-2"
-                          htmlFor="online"
-                        >
-                          Consulta online
-                        </label>
-                      </div>
-
-                      {/* Enlace a "Mis citas" */}
-                      <div className="col-1">
-                        <Link to="/mis-citas">
-                          <button type="submit" className="btn btn-dark">
-                            Mis citas
-                          </button>
-                        </Link>
-                      </div>
-                    </div>
-                  </form>
-                </div>
+          <form
+            className="ms-toolbar"
+            onSubmit={(e) => e.preventDefault()}
+          >
+            <div className="row g-3 align-items-center">
+              <div className="col-12 col-md-5">
+                <InputInfoSinLabel
+                  value={filtroNombre}
+                  onChange={handleFiltroNombreChange}
+                  placeholder="Buscar por nombre"
+                />
               </div>
-              <div className={`row justify-content-center`}>
-                <div className="col-12">
-                  {currentData.map((psico) => (
-                    <InfoPsicologo
-                      key={psico.idpsicologo}
-                      idpsicologo={psico.idpsicologo}
-                      dni={psico.dni}
-                      nombre={`${psico.nombre} ${psico.apellidop}`}
-                      descripcion={psico.descripcion}
-                      foto={psico.foto}
-                      especialidades={psico.especialidades} // Pasa el array completo de especialidades
-                      consulta_online={psico.consulta_online} // Pasa el valor booleano
-                    />
+
+              <div className="col-12 col-md-4">
+                <select
+                  className="form-select"
+                  value={filtroEspecialidad}
+                  onChange={handleFiltroEspecialidadChange}
+                >
+                  <option value="">Todas las especialidades</option>
+                  {especialidades.map((esp) => (
+                    <option key={esp.idespecialidad} value={esp.nombre}>
+                      {esp.nombre}
+                    </option>
                   ))}
-                </div>
-                <div className="d-flex p-2 justify-content-center gap-2">
-                  <button
-                    className="btn btn-light"
-                    onClick={handlePreviousPage}
-                    disabled={page === 1}
-                  >
-                    Anterior
-                  </button>
-                  <button
-                    className="btn btn-light"
-                    onClick={handleNextPage}
-                    disabled={endIndex >= datosFiltrados.length}
-                  >
-                    Siguiente
-                  </button>
+                </select>
+              </div>
+
+              <div className="col-12 col-md-3 d-flex align-items-center justify-content-md-end">
+                <div className="form-check m-0">
+                  <input
+                    className="form-check-input"
+                    type="checkbox"
+                    id="online"
+                    checked={filtroConsultaOnline}
+                    onChange={handleFiltroConsultaOnlineChange}
+                  />
+                  <label className="form-check-label ms-1 fw-medium" htmlFor="online">
+                    Consulta online
+                  </label>
                 </div>
               </div>
             </div>
-          </section>
-        </>
+          </form>
+
+          <div>
+            {currentData.map((psico) => (
+              <InfoPsicologo
+                key={psico.idpsicologo}
+                idpsicologo={psico.idpsicologo}
+                dni={psico.dni}
+                nombre={`${psico.nombre} ${psico.apellidop}`}
+                descripcion={psico.descripcion}
+                foto={psico.foto}
+                especialidades={psico.especialidades}
+                consulta_online={psico.consulta_online}
+              />
+            ))}
+          </div>
+
+          <div className="ms-pagination">
+            <button
+              className="btn btn-light"
+              onClick={handlePreviousPage}
+              disabled={page === 1}
+            >
+              Anterior
+            </button>
+            <button
+              className="btn btn-light"
+              onClick={handleNextPage}
+              disabled={endIndex >= datosFiltrados.length}
+            >
+              Siguiente
+            </button>
+          </div>
+        </section>
       )}
     </div>
   );

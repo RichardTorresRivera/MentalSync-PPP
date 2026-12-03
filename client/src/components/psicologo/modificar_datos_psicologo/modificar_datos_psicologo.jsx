@@ -6,9 +6,7 @@ import {
   NombrePantalla,
   PsicologoConFoto,
 } from "../../principales";
-import {
-  LabelModifDatosSoloLectura,
-} from "../../paciente/modificar_datos_paciente/modificar_datos_paciente";
+import { LabelModifDatosSoloLectura } from "../../paciente/modificar_datos_paciente/modificar_datos_paciente";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { perfilPsicologoRequest } from "../../../api/psicologos";
@@ -21,7 +19,6 @@ export function ModificarDatosPsicologo() {
   const [descripcion, setDescripcion] = useState("");
   const [especialidad, setEspecialidad] = useState("");
 
-  // Estados para días y horarios
   const [diaSeleccionado, setDiaSeleccionado] = useState("");
   const [nuevoHorario, setNuevoHorario] = useState("");
   const [horarios, setHorarios] = useState({
@@ -32,7 +29,6 @@ export function ModificarDatosPsicologo() {
     Viernes: ["12:00 PM - 14:00 PM", "14:00 PM - 16:00 PM"],
   });
 
-  // Opciones de días y horarios
   const diasDisponibles = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
   const opcionesHorarios = [
     "8:00 AM - 10:00 AM",
@@ -43,7 +39,6 @@ export function ModificarDatosPsicologo() {
     "18:00 PM - 20:00 PM",
   ];
 
-  // Estados y funciones para especialidades dinámicas
   const [listaEspecialidades, setListaEspecialidades] = useState([
     "Psicología Clínica",
     "Psicología Educativa",
@@ -84,7 +79,6 @@ export function ModificarDatosPsicologo() {
     obtenerPerfil();
   }, []);
 
-  // Manejadores de cambios
   const handleDiaChange = (e) => {
     setDiaSeleccionado(e.target.value);
   };
@@ -120,48 +114,53 @@ export function ModificarDatosPsicologo() {
   };
 
   return (
-    <div className={`${styles.fondo}`}>
+    <div className={styles.fondo}>
       <NavBarMental />
       {loading ? (
-        <div>Cargando ...</div>
+        <div className="ms-state-box">Cargando ...</div>
       ) : (
-        <>
-          <section>
-            <div className="container-fluid">
-              <div className="row ms-4">
-                <div className="col-12">
-                  <NombrePantalla nombre="Modificar datos de psicólogo" />
+        <section className="ms-page-container">
+          <NombrePantalla nombre="Modificar datos de psicólogo" />
+
+          <div className="row g-4 align-items-start">
+            <div className="col-lg-3">
+              <div className={`card ms-card-surface ${modi.myCard}`}>
+                <div className="card-body p-4">
+                  <PsicologoConFoto
+                    foto={psicologo.foto}
+                    nombre={psicologo.nombre}
+                    identificador={psicologo.dni}
+                  />
                 </div>
               </div>
-              <div className="row justify-content-center">
-                <div className="col-3">
-                  <div className={`card ${modi.myCard} mb-3`}>
-                    <div className="card-body">
-                      <div className="row align-items-center">
-                        <div className="col-12 text-center">
-                          <PsicologoConFoto
-                            foto={psicologo.foto}
-                            nombre={psicologo.nombre}
-                            identificador={psicologo.dni}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div className="col-9">
+            </div>
+
+            <div className="col-lg-9">
+              <div className={`card ms-card-surface ${modi.myCard}`}>
+                <div className="card-body p-4 p-md-5">
                   <form>
-                    <div className="row m-2">
-                      <div className="col-5">
+                    <div className="row g-3">
+                      <div className="col-md-6">
                         <LabelModifDatosSoloLectura
                           propiedad="Nombres"
                           ejemplo={psicologo.nombre}
                         />
+                      </div>
+                      <div className="col-md-6">
+                        <LabelModifDatosSoloLectura
+                          propiedad="Apellidos"
+                          ejemplo={`${psicologo.apellidop} ${psicologo.apellidom}`}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="row g-3 mb-3">
+                      <div className="col-md-6">
                         <label htmlFor="dia" className="form-label">
                           Día de atención
                         </label>
                         <select
-                          className="form-select w-80 mb-3"
+                          className="form-select mb-3"
                           id="dia"
                           value={diaSeleccionado}
                           onChange={handleDiaChange}
@@ -177,42 +176,44 @@ export function ModificarDatosPsicologo() {
                         <label htmlFor="horarios" className="form-label">
                           Horarios disponibles
                         </label>
-                        <ul>
+                        <ul className={modi.scheduleList}>
                           {horarios[diaSeleccionado]?.map((horario, index) => (
-                            <li key={index}>{horario}</li>
+                            <li key={index} className="ms-badge-pill">
+                              {horario}
+                            </li>
                           ))}
                         </ul>
 
                         <label htmlFor="nuevoHorario" className="form-label">
                           Añadir nuevo horario
                         </label>
-                        <select
-                          className="form-select w-80 mb-3"
-                          id="nuevoHorario"
-                          value={nuevoHorario}
-                          onChange={handleNuevoHorarioChange}
-                        >
-                          <option value="">Selecciona un horario</option>
-                          {opcionesHorarios.map((horario) => (
-                            <option key={horario} value={horario}>
-                              {horario}
-                            </option>
-                          ))}
-                        </select>
-                        <button
-                          type="button"
-                          className="btn btn-primary"
-                          onClick={agregarHorario}
-                          disabled={!diaSeleccionado || !nuevoHorario}
-                        >
-                          Agregar horario
-                        </button>
+                        <div className="input-group">
+                          <select
+                            className="form-select"
+                            id="nuevoHorario"
+                            value={nuevoHorario}
+                            onChange={handleNuevoHorarioChange}
+                          >
+                            <option value="">Selecciona un horario</option>
+                            {opcionesHorarios.map((horario) => (
+                              <option key={horario} value={horario}>
+                                {horario}
+                              </option>
+                            ))}
+                          </select>
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={agregarHorario}
+                            disabled={!diaSeleccionado || !nuevoHorario}
+                          >
+                            Agregar horario
+                          </button>
+                        </div>
                       </div>
-                      <div className="col-5">
-                        <LabelModifDatosSoloLectura
-                          propiedad="Apellidos"
-                          ejemplo={`${psicologo.apellidop} ${psicologo.apellidom}`}
-                        />
+
+                      <div className="col-md-6">
+                        <label className="form-label">Opciones</label>
                         <ul className="list-group">
                           <li className="list-group-item">
                             <input
@@ -247,22 +248,22 @@ export function ModificarDatosPsicologo() {
                         </ul>
                       </div>
                     </div>
-                    <div className="row m-2">
-                      <div className="col-10">
-                        <label htmlFor="descripcion" className="form-label">
-                          Descripción
-                        </label>
-                        <textarea
-                          className="form-control"
-                          id="descripcion"
-                          rows="4"
-                          value={descripcion}
-                          onChange={handleDescripcionChange}
-                        ></textarea>
-                      </div>
+
+                    <div className="mb-3">
+                      <label htmlFor="descripcion" className="form-label">
+                        Descripción
+                      </label>
+                      <textarea
+                        className="form-control"
+                        id="descripcion"
+                        rows="4"
+                        value={descripcion}
+                        onChange={handleDescripcionChange}
+                      ></textarea>
                     </div>
-                    <div className="row m-2">
-                      <div className="col-5">
+
+                    <div className="row g-3 mb-4">
+                      <div className="col-md-6">
                         <label htmlFor="especialidad" className="form-label">
                           Especialidad
                         </label>
@@ -280,18 +281,24 @@ export function ModificarDatosPsicologo() {
                           ))}
                         </select>
                       </div>
-                      <div className="col-5">
-                        <label htmlFor="nuevaEspecialidad" className="form-label">
+
+                      <div className="col-md-6">
+                        <label
+                          htmlFor="nuevaEspecialidad"
+                          className="form-label"
+                        >
                           Añadir nueva especialidad
                         </label>
-                        <div className="input-group mb-3">
+                        <div className="input-group">
                           <input
                             type="text"
                             className="form-control"
                             id="nuevaEspecialidad"
                             placeholder="Nueva especialidad"
                             value={nuevaEspecialidad}
-                            onChange={(e) => setNuevaEspecialidad(e.target.value)}
+                            onChange={(e) =>
+                              setNuevaEspecialidad(e.target.value)
+                            }
                           />
                           <button
                             type="button"
@@ -303,19 +310,19 @@ export function ModificarDatosPsicologo() {
                         </div>
                       </div>
                     </div>
+
+                    <div className="d-flex justify-content-end pt-2">
+                      <Link to={"/mis-pacientes"}>
+                        <BotonAccion nombre="Guardar Cambios" />
+                      </Link>
+                    </div>
                   </form>
                 </div>
               </div>
             </div>
-          </section>
-          <footer className="fixed-bottom">
-            <Link to={"/mis-pacientes"}>
-              <BotonAccion nombre="Guardar Cambios" />
-            </Link>
-          </footer>
-        </>
+          </div>
+        </section>
       )}
     </div>
   );
 }
-
