@@ -11,6 +11,10 @@ import {
   getPacientePsicologo,
   cancelarCita,
   calificarCita,
+  iniciarSesionOnline,
+  finalizarSesionOnline,
+  reportarPagoCita,
+  confirmarPagoCita,
 } from "../controllers/citas.controller.js";
 import {
   verifyToken,
@@ -32,5 +36,9 @@ router.get("/diagnostico", verifyToken, hasRole("Administrador", "Psicologo"), g
 router.put("/cita/:idcita", verifyToken, hasRole("Administrador", "Paciente", "Psicologo"), updateCita);
 router.patch("/cita/:idcita/cancelar", verifyToken, isPaciente, cancelarCita);
 router.post("/cita/:idcita/calificar", verifyToken, isPaciente, calificarCita);
+router.patch("/cita/:idcita/iniciar-sesion", verifyToken, isPsicologo, iniciarSesionOnline);
+router.patch("/cita/:idcita/finalizar-sesion", verifyToken, isPsicologo, finalizarSesionOnline);
+router.patch("/cita/:idcita/reportar-pago", verifyToken, isPaciente, reportarPagoCita);
+router.patch("/cita/:idcita/confirmar-pago", verifyToken, isPsicologo, confirmarPagoCita);
 
 export default router;

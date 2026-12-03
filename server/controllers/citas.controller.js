@@ -139,6 +139,7 @@ export const getCitasPaciente = async (req, res, next) => {
 
         const result = await db.any(
             `SELECT c.idcita, to_char(c.fecha, 'DD/MM/YYYY') as fecha, c.motivo, to_char(c.hora, 'HH12:MI AM') as hora, c.comentario, c.estado,
+                    c.online, c.enlace_reunion, c.estado_sesion, c.estado_pago,
                     p.idpsicologo, p.nombre as psicologo_nombre, p.apellidop as psicologo_apellidop,
                     COALESCE(d.nombre, 'Sin diagnostico disponible') as diagnostico_nombre,
                     cal.puntuacion as calificacion
@@ -200,9 +201,13 @@ export const getCita = async (req, res, next) => {
     try {
         const { id } = req.params;
         const result = await db.oneOrNone(
-            `SELECT c.idpaciente, c.idcita, c.estado, c.motivo, c.online, c.hora, to_char(c.fecha, 'DD/MM/YYYY') as fecha,
+            `SELECT c.idpaciente, c.idcita, c.estado, c.motivo, c.online, c.hora,
+                    to_char(c.hora, 'HH12:MI AM') as hora_formateada,
+                    to_char(c.fecha, 'DD/MM/YYYY') as fecha,
+                    c.enlace_reunion, c.estado_sesion, c.estado_pago, c.metodo_pago_usado, c.codigo_operacion,
                     p.nombre as nombre_paciente, p.apellidop as apellidop_paciente, p.dni as dni_paciente, p.foto as foto_paciente,
-                    ps.nombre as nombre_psicologo, ps.dni as dni_psicologo, ps.apellidop as apellidop_psicologo, ps.foto as foto_psicologo
+                    ps.nombre as nombre_psicologo, ps.dni as dni_psicologo, ps.apellidop as apellidop_psicologo, ps.foto as foto_psicologo,
+                    ps.cuenta_bancaria, ps.cci, ps.numero_yape, ps.tarifa
             FROM cita c
             LEFT JOIN paciente p ON c.idpaciente = p.idpaciente
             INNER JOIN psicologo ps ON c.idpsicologo = ps.idpsicologo
@@ -285,10 +290,11 @@ export const getPacientesPsicologo = async (req, res, next) => {
         const idpsicologo = psicologo.idpsicologo;
 
         const result = await db.any(
-            `SELECT p.idpaciente, c.idcita, p.foto, p.nombre, p.apellidop, p.apellidom, p.dni, to_char(c.fecha, 'DD/MM/YYYY') as fecha, c.estado
+            `SELECT p.idpaciente, c.idcita, p.foto, p.nombre, p.apellidop, p.apellidom, p.dni,
+                    to_char(c.fecha, 'DD/MM/YYYY') as fecha, c.estado, c.online, c.estado_sesion, c.estado_pago
             FROM paciente p
             INNER JOIN (
-                SELECT DISTINCT ON (c.idpaciente) c.idcita, c.idpaciente, c.fecha, c.estado
+                SELECT DISTINCT ON (c.idpaciente) c.idcita, c.idpaciente, c.fecha, c.estado, c.online, c.estado_sesion, c.estado_pago
                 FROM cita c
                 WHERE c.idpsicologo = $1
                 ORDER BY c.idpaciente, c.fecha DESC, c.idcita DESC
@@ -505,6 +511,204 @@ export const calificarCita = async (req, res, next) => {
         );
 
         return res.status(201).json({ message: "Calificación guardada correctamente", calificacion: result });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const iniciarSesionOnline = async (req, res, next) => {
+    try {
+        const idusuario = req.userId;
+        const { idcita } = req.params;
+        const { enlace_reunion } = req.body;
+
+        if (!enlace_reunion || !enlace_reunion.trim()) {
+            return res.status(400).json({ message: "Ingresa un enlace de reunión válido" });
+        }
+
+        const psicologo = await db.oneOrNone(
+            `SELECT idpsicologo FROM psicologo WHERE idusuario = $1`,
+            [idusuario]
+        );
+        if (!psicologo) {
+            return res.status(403).json({ message: "No autorizado" });
+        }
+
+        const cita = await db.oneOrNone(
+            `SELECT c.idcita, c.idpsicologo, p.idusuario AS idusuario_paciente
+             FROM cita c
+             INNER JOIN paciente p ON c.idpaciente = p.idpaciente
+             WHERE c.idcita = $1`,
+            [idcita]
+        );
+        if (!cita || cita.idpsicologo !== psicologo.idpsicologo) {
+            return res.status(404).json({ message: "Cita no encontrada" });
+        }
+
+        const updated = await db.one(
+            `UPDATE cita
+             SET enlace_reunion = $1, estado_sesion = 'En curso'
+             WHERE idcita = $2
+             RETURNING *`,
+            [enlace_reunion.trim(), idcita]
+        );
+
+        await db.none(
+            `INSERT INTO notificaciones (idemisor, idreceptor, mensaje) VALUES ($1, $2, $3)`,
+            [
+                idusuario,
+                cita.idusuario_paciente,
+                `Tu psicólogo ha iniciado la consulta online. Ya puedes ingresar desde la sala virtual.`,
+            ]
+        ).catch(() => {});
+
+        return res.status(200).json({ message: "Enlace enviado y sesión iniciada", cita: updated });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const finalizarSesionOnline = async (req, res, next) => {
+    try {
+        const idusuario = req.userId;
+        const { idcita } = req.params;
+
+        const psicologo = await db.oneOrNone(
+            `SELECT idpsicologo FROM psicologo WHERE idusuario = $1`,
+            [idusuario]
+        );
+        if (!psicologo) {
+            return res.status(403).json({ message: "No autorizado" });
+        }
+
+        const cita = await db.oneOrNone(
+            `SELECT c.idcita, c.idpsicologo, p.idusuario AS idusuario_paciente
+             FROM cita c
+             INNER JOIN paciente p ON c.idpaciente = p.idpaciente
+             WHERE c.idcita = $1`,
+            [idcita]
+        );
+        if (!cita || cita.idpsicologo !== psicologo.idpsicologo) {
+            return res.status(404).json({ message: "Cita no encontrada" });
+        }
+
+        const updated = await db.one(
+            `UPDATE cita
+             SET estado_sesion = 'Finalizada', estado_pago = 'Pendiente'
+             WHERE idcita = $1
+             RETURNING *`,
+            [idcita]
+        );
+
+        await db.none(
+            `INSERT INTO notificaciones (idemisor, idreceptor, mensaje) VALUES ($1, $2, $3)`,
+            [
+                idusuario,
+                cita.idusuario_paciente,
+                `La consulta online ha finalizado. Ya puedes completar el pago de tu sesión.`,
+            ]
+        ).catch(() => {});
+
+        return res.status(200).json({ message: "Reunión finalizada. Esperando pago del paciente.", cita: updated });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const reportarPagoCita = async (req, res, next) => {
+    try {
+        const idusuario = req.userId;
+        const { idcita } = req.params;
+        const { metodo_pago_usado, codigo_operacion } = req.body;
+
+        const paciente = await db.oneOrNone(
+            `SELECT idpaciente, nombre, apellidop FROM paciente WHERE idusuario = $1`,
+            [idusuario]
+        );
+        if (!paciente) {
+            return res.status(404).json({ message: "Paciente no encontrado" });
+        }
+
+        const cita = await db.oneOrNone(
+            `SELECT c.idcita, c.idpsicologo
+             FROM cita c
+             WHERE c.idcita = $1 AND c.idpaciente = $2`,
+            [idcita, paciente.idpaciente]
+        );
+        if (!cita) {
+            return res.status(404).json({ message: "Cita no encontrada" });
+        }
+
+        const updated = await db.one(
+            `UPDATE cita
+             SET estado_pago = 'Enviado',
+                 metodo_pago_usado = $1,
+                 codigo_operacion = $2
+             WHERE idcita = $3
+             RETURNING *`,
+            [metodo_pago_usado || "Yape", codigo_operacion || null, idcita]
+        );
+
+        const idusuarioPsico = await getUserIdForPsychologist(cita.idpsicologo);
+        if (idusuarioPsico) {
+            await db.none(
+                `INSERT INTO notificaciones (idemisor, idreceptor, mensaje) VALUES ($1, $2, $3)`,
+                [
+                    idusuario,
+                    idusuarioPsico,
+                    `${paciente.nombre} ${paciente.apellidop} reportó el pago por ${metodo_pago_usado || "Yape"}${codigo_operacion ? ` (Op: ${codigo_operacion})` : ""}. Confirma el pago en la sala virtual.`,
+                ]
+            ).catch(() => {});
+        }
+
+        return res.status(200).json({ message: "Pago reportado. Esperando confirmación del psicólogo.", cita: updated });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const confirmarPagoCita = async (req, res, next) => {
+    try {
+        const idusuario = req.userId;
+        const { idcita } = req.params;
+
+        const psicologo = await db.oneOrNone(
+            `SELECT idpsicologo FROM psicologo WHERE idusuario = $1`,
+            [idusuario]
+        );
+        if (!psicologo) {
+            return res.status(403).json({ message: "No autorizado" });
+        }
+
+        const cita = await db.oneOrNone(
+            `SELECT c.idcita, c.idpsicologo, p.idusuario AS idusuario_paciente
+             FROM cita c
+             INNER JOIN paciente p ON c.idpaciente = p.idpaciente
+             WHERE c.idcita = $1`,
+            [idcita]
+        );
+        if (!cita || cita.idpsicologo !== psicologo.idpsicologo) {
+            return res.status(404).json({ message: "Cita no encontrada" });
+        }
+
+        const updated = await db.one(
+            `UPDATE cita
+             SET estado_pago = 'Confirmado', estado = 'Realizado'
+             WHERE idcita = $1
+             RETURNING *`,
+            [idcita]
+        );
+
+        await db.none(
+            `INSERT INTO notificaciones (idemisor, idreceptor, mensaje) VALUES ($1, $2, $3)`,
+            [
+                idusuario,
+                cita.idusuario_paciente,
+                `Tu pago ha sido confirmado y la sesión se marcó como realizada. ¡Gracias!`,
+            ]
+        ).catch(() => {});
+
+        return res.status(200).json({ message: "Pago confirmado y sesión completada", cita: updated });
     } catch (error) {
         next(error);
     }

@@ -82,7 +82,7 @@ export function AgregarPsicologo() {
     <div className={styles.fondo}>
       <NavBarAdmin />
 
-      <section className="ms-page-container" style={{ maxWidth: "1000px" }}>
+      <section className="ms-page-container" style={{ maxWidth: "1200px" }}>
         <NombrePantalla nombre="Agregar psicólogo" />
         <div className={`card ms-card-surface ${styles.myCardAgregar}`}>
           <div className="card-body p-4 p-md-5">

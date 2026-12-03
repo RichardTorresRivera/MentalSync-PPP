@@ -48,7 +48,7 @@ export function GenerarDiagnostico() {
       ) : error ? (
         <div className="ms-state-box">{mensaje}</div>
       ) : (
-        <section className="ms-page-container" style={{ maxWidth: "1000px" }}>
+        <section className="ms-page-container" style={{ maxWidth: "1200px" }}>
           <NombrePantalla nombre="Generar diagnóstico" />
 
           <div className={gen.myInfo}>

@@ -21,6 +21,11 @@ const HistoriaClinica = lazy(() =>
     (m) => ({ default: m.HistoriaClinica })
   )
 );
+const CitaVirtual = lazy(() =>
+  import("../components/paciente/cita_virtual/cita_virtual").then((m) => ({
+    default: m.CitaVirtual,
+  }))
+);
 
 export default function RutasPsicologo() {
   return (
@@ -38,6 +43,7 @@ export default function RutasPsicologo() {
         path="/historia-clinica/:idpaciente"
         element={<HistoriaClinica />}
       />
+      <Route path="/cita-virtual/:idcita" element={<CitaVirtual />} />
     </>
   );
 }

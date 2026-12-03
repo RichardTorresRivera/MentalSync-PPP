@@ -253,7 +253,16 @@ export const deletePsicologo = async (req, res, next) => {
 export const updatePsicologo = async (req, res, next) => {
   try {
     const idusuario = req.userId;
-    const { disponibilidad, foto, descripcion, consulta_online } = req.body;
+    const {
+      disponibilidad,
+      foto,
+      descripcion,
+      consulta_online,
+      cuenta_bancaria,
+      cci,
+      numero_yape,
+      tarifa,
+    } = req.body;
 
     const psicologo = await db.oneOrNone(
       `SELECT idpsicologo FROM psicologo WHERE idusuario = $1`,
@@ -271,9 +280,23 @@ export const updatePsicologo = async (req, res, next) => {
       SET disponibilidad = COALESCE($1, disponibilidad),
           foto = COALESCE($2, foto),
           descripcion = COALESCE($3, descripcion),
-          consulta_online = COALESCE($4, consulta_online)
-      WHERE idpsicologo = $5`,
-      [disponibilidad, foto, descripcion, consulta_online, idpsicologo]
+          consulta_online = COALESCE($4, consulta_online),
+          cuenta_bancaria = COALESCE($5, cuenta_bancaria),
+          cci = COALESCE($6, cci),
+          numero_yape = COALESCE($7, numero_yape),
+          tarifa = COALESCE($8, tarifa)
+      WHERE idpsicologo = $9`,
+      [
+        disponibilidad,
+        foto,
+        descripcion,
+        consulta_online,
+        cuenta_bancaria,
+        cci,
+        numero_yape,
+        tarifa,
+        idpsicologo,
+      ]
     );
     if (result.rowCount === 0)
       return res.status(404).json({ message: "Psicologo no encontrado" });

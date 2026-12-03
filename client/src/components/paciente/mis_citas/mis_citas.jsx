@@ -132,27 +132,48 @@ export function MisCitas() {
                         <td>{cita.diagnostico_nombre}</td>
                         <td>{cita.comentario || "—"}</td>
                         <td className="text-end text-nowrap">
-                          {cita.estado === "Pendiente" && (
-                            <button
-                              type="button"
-                              className="btn btn-light btn-sm"
-                              onClick={() => setCitaACancelar(cita)}
-                            >
-                              Cancelar
-                            </button>
-                          )}
-                          {cita.estado === "Realizado" && (
-                            <Link to={`/calificar-psicologo/${cita.idcita}`}>
-                              <button
-                                type="button"
-                                className="btn btn-primary btn-sm"
+                          <div className="d-inline-flex gap-2">
+                            {cita.estado === "Pendiente" && cita.online && (
+                              <Link
+                                to={
+                                  cita.estado_sesion === "Finalizada"
+                                    ? `/metodo-pago/${cita.idcita}`
+                                    : `/cita-virtual/${cita.idcita}`
+                                }
                               >
-                                {cita.calificacion
-                                  ? `★ ${cita.calificacion}`
-                                  : "Calificar"}
-                              </button>
-                            </Link>
-                          )}
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm"
+                                >
+                                  {cita.estado_sesion === "Finalizada"
+                                    ? "Pagar sesión"
+                                    : "Sala virtual"}
+                                </button>
+                              </Link>
+                            )}
+                            {cita.estado === "Pendiente" &&
+                              cita.estado_sesion !== "Finalizada" && (
+                                <button
+                                  type="button"
+                                  className="btn btn-light btn-sm"
+                                  onClick={() => setCitaACancelar(cita)}
+                                >
+                                  Cancelar
+                                </button>
+                              )}
+                            {cita.estado === "Realizado" && (
+                              <Link to={`/calificar-psicologo/${cita.idcita}`}>
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm"
+                                >
+                                  {cita.calificacion
+                                    ? `★ ${cita.calificacion}`
+                                    : "Calificar"}
+                                </button>
+                              </Link>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}

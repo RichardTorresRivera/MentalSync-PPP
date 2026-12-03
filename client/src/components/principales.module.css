@@ -10,9 +10,9 @@
 
 .navInner {
   width: 100%;
-  max-width: 1160px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 2rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -95,6 +95,69 @@
   border-radius: 50%;
   background-color: var(--ms-primary);
   border: 2px solid #ffffff;
+}
+
+.notifWrapper {
+  position: relative;
+}
+
+.notifDropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 350px;
+  max-width: calc(100vw - 2rem);
+  background-color: #ffffff;
+  border: 1px solid var(--ms-card-border);
+  border-radius: var(--ms-radius-md);
+  box-shadow: var(--ms-shadow-lg);
+  overflow: hidden;
+  z-index: 1050;
+}
+
+.notifHeader {
+  padding: 0.85rem 1.05rem;
+  border-bottom: 1px solid rgba(28, 28, 28, 0.08);
+  background-color: rgba(230, 232, 254, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notifList {
+  max-height: 310px;
+  overflow-y: auto;
+}
+
+.notifItem {
+  padding: 0.8rem 1.05rem;
+  border-bottom: 1px solid rgba(28, 28, 28, 0.06);
+  transition: background-color 0.15s ease;
+}
+
+.notifItem:last-child {
+  border-bottom: none;
+}
+
+.notifItem:hover {
+  background-color: rgba(230, 232, 254, 0.35);
+}
+
+.notifFooter {
+  padding: 0.65rem 1rem;
+  border-top: 1px solid rgba(28, 28, 28, 0.08);
+  text-align: center;
+  background-color: #fafbff;
+}
+
+.notifFooter a {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ms-primary);
+}
+
+.notifFooter a:hover {
+  text-decoration: underline;
 }
 
 .iconBtn:hover {

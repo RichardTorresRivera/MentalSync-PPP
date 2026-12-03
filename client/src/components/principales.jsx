@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./principales.module.css";
 import logoMental from "../assets/logo_mentalsync.png";
-import logoUsuario from "../assets/user.png";
 import logoCampana from "../assets/bell.png";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import {
+  notificacionesPacienteRequest,
+  notificacionesPsicologoRequest,
+} from "../api/auth";
 import Cookies from "js-cookie";
 
 export function NavBarMental() {
@@ -13,23 +16,25 @@ export function NavBarMental() {
   const { showToast } = useToast();
   const location = useLocation();
   const [hasUnread, setHasUnread] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notificaciones, setNotificaciones] = useState([]);
+  const [loadingNotif, setLoadingNotif] = useState(false);
+  const notifRef = useRef(null);
 
   let ruta = "";
-  let ruta2 = "";
   let links = [];
 
   switch (user?.rol) {
     case "Paciente":
       ruta = "/principal";
-      ruta2 = "/modificar-datos-paciente";
       links = [
         { to: "/principal", label: "Psicólogos" },
         { to: "/mis-citas", label: "Mis citas" },
+        { to: "/modificar-datos-paciente", label: "Mi perfil" },
       ];
       break;
     case "Psicologo":
       ruta = "/mis-pacientes";
-      ruta2 = "/modificar-datos-psicologo";
       links = [
         { to: "/mis-pacientes", label: "Mis pacientes" },
         { to: "/modificar-datos-psicologo", label: "Mi perfil" },
@@ -37,7 +42,6 @@ export function NavBarMental() {
       break;
     case "Administrador":
       ruta = "/lista-psicologos";
-      ruta2 = "/lista-psicologos";
       links = [
         { to: "/lista-psicologos", label: "Psicólogos" },
         { to: "/agregar-psicologo", label: "Agregar" },
@@ -45,7 +49,6 @@ export function NavBarMental() {
       break;
     default:
       ruta = "/404";
-      ruta2 = "/403";
       break;
   }
 
@@ -90,6 +93,47 @@ export function NavBarMental() {
     };
   }, [user?.rol, showToast]);
 
+  // Cerrar dropdown al hacer clic fuera o presionar Escape
+  useEffect(() => {
+    if (!notifOpen) return;
+    const handleClickOutside = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setNotifOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setNotifOpen(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [notifOpen]);
+
+  const toggleNotificaciones = async () => {
+    const nextOpen = !notifOpen;
+    setNotifOpen(nextOpen);
+    if (!nextOpen) return;
+
+    setHasUnread(false);
+    const request =
+      user?.rol === "Psicologo"
+        ? notificacionesPsicologoRequest
+        : notificacionesPacienteRequest;
+
+    try {
+      setLoadingNotif(true);
+      const res = await request();
+      setNotificaciones(res.data || []);
+    } catch {
+      setNotificaciones([]);
+    } finally {
+      setLoadingNotif(false);
+    }
+  };
+
   return (
     <nav className={styles.navbarModern}>
       <div className={styles.navInner}>
@@ -115,19 +159,85 @@ export function NavBarMental() {
         </div>
 
         <div className={styles.navActions}>
-          <Link
-            to="/notificaciones"
-            className={styles.iconBtn}
-            title="Notificaciones"
-            onClick={() => setHasUnread(false)}
-          >
-            <img src={logoCampana} alt="Campana" className={styles.iconImg} />
-            {hasUnread && <span className={styles.unreadDot} />}
-          </Link>
+          <div className={styles.notifWrapper} ref={notifRef}>
+            <button
+              type="button"
+              className={styles.iconBtn}
+              title="Notificaciones"
+              onClick={toggleNotificaciones}
+              aria-expanded={notifOpen}
+            >
+              <img src={logoCampana} alt="Campana" className={styles.iconImg} />
+              {hasUnread && <span className={styles.unreadDot} />}
+            </button>
 
-          <Link to={ruta2} className={styles.iconBtn} title="Perfil">
-            <img src={logoUsuario} alt="Usuario" className={styles.iconImg} />
-          </Link>
+            {notifOpen && (
+              <div className={styles.notifDropdown}>
+                <div className={styles.notifHeader}>
+                  <span className="fw-bold" style={{ fontSize: "0.92rem" }}>
+                    Notificaciones
+                  </span>
+                </div>
+
+                <div className={styles.notifList}>
+                  {loadingNotif ? (
+                    <div className="p-3 text-center small text-muted">
+                      Cargando...
+                    </div>
+                  ) : notificaciones.length === 0 ? (
+                    <div className="p-4 text-center small text-muted">
+                      No hay notificaciones
+                    </div>
+                  ) : (
+                    notificaciones.slice(0, 5).map((n) => {
+                      const emisor =
+                        user?.rol === "Psicologo"
+                          ? `${n.paciente_nombre || ""} ${
+                              n.paciente_apellidop || ""
+                            }`.trim()
+                          : `${n.psicologo_nombre || ""} ${
+                              n.psicologo_apellidop || ""
+                            }`.trim();
+
+                      return (
+                        <div
+                          key={n.idnotificaciones || n.idnotificacion}
+                          className={styles.notifItem}
+                        >
+                          <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
+                            <span className="fw-semibold small">
+                              {emisor || "Notificación"}
+                            </span>
+                            <span
+                              className="text-muted"
+                              style={{ fontSize: "0.75rem" }}
+                            >
+                              {n.fecha_creacion}
+                            </span>
+                          </div>
+                          <p
+                            className="mb-0 small"
+                            style={{ color: "var(--ms-text-muted)" }}
+                          >
+                            {n.mensaje}
+                          </p>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                <div className={styles.notifFooter}>
+                  <Link
+                    to="/notificaciones"
+                    onClick={() => setNotifOpen(false)}
+                  >
+                    Ver todo
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
 
           <button
             className="btn btn-primary ms-1"

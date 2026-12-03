@@ -137,7 +137,19 @@ export function MisPacientes() {
                         }
                         fecha={paciente.fecha}
                       />
-                      <div className="pt-1">
+                      <div className="d-flex flex-wrap justify-content-center gap-2 pt-1">
+                        {paciente.estado === "Pendiente" && paciente.online && (
+                          <Link to={`/cita-virtual/${paciente.idcita}`}>
+                            <button
+                              type="button"
+                              className="btn btn-dark"
+                            >
+                              {paciente.estado_sesion === "Finalizada"
+                                ? "Esperando pago"
+                                : "Sala virtual"}
+                            </button>
+                          </Link>
+                        )}
                         <Link
                           to={
                             paciente.estado === "Pendiente"

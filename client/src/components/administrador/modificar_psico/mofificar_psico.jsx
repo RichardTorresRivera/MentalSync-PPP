@@ -21,7 +21,7 @@ export function ModificarPsicoAdmin() {
   return (
     <div className={styles.fondo}>
       <NavBarMental />
-      <section className="ms-page-container" style={{ maxWidth: "1020px" }}>
+      <section className="ms-page-container" style={{ maxWidth: "1200px" }}>
         <NombrePantalla nombre="Datos del Psicologo" />
         {loading ? (
           <div className="ms-state-box">Cargando ...</div>

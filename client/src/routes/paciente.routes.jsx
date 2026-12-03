@@ -21,6 +21,16 @@ const MisCitas = lazy(() =>
     default: m.MisCitas,
   }))
 );
+const CitaVirtual = lazy(() =>
+  import("../components/paciente/cita_virtual/cita_virtual").then((m) => ({
+    default: m.CitaVirtual,
+  }))
+);
+const MetodoPago = lazy(() =>
+  import("../components/paciente/metodo_pago/metodo_pago").then((m) => ({
+    default: m.MetodoPago,
+  }))
+);
 const ModificarDatosPaciente = lazy(() =>
   import(
     "../components/paciente/modificar_datos_paciente/modificar_datos_paciente"
@@ -39,6 +49,8 @@ export default function RutasPaciente() {
       <Route path="/reserva-cita/:idpsicologo" element={<ReservaCita />} />
       <Route path="/calificar-psicologo/:idcita" element={<CalificarPsico />} />
       <Route path="/mis-citas" element={<MisCitas />} />
+      <Route path="/cita-virtual/:idcita" element={<CitaVirtual />} />
+      <Route path="/metodo-pago/:idcita" element={<MetodoPago />} />
       <Route
         path="/modificar-datos-paciente"
         element={<ModificarDatosPaciente />}

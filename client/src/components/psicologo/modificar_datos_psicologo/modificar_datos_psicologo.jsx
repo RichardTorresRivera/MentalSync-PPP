@@ -45,6 +45,10 @@ export function ModificarDatosPsicologo() {
   const [consultaOnline, setConsultaOnline] = useState(false);
   const [disponibilidad, setDisponibilidad] = useState(false);
   const [descripcion, setDescripcion] = useState("");
+  const [cuentaBancaria, setCuentaBancaria] = useState("");
+  const [cci, setCci] = useState("");
+  const [numeroYape, setNumeroYape] = useState("");
+  const [tarifa, setTarifa] = useState("80");
 
   const [especialidadesActuales, setEspecialidadesActuales] = useState([]);
   const [especialidadesFaltantes, setEspecialidadesFaltantes] = useState([]);
@@ -69,6 +73,10 @@ export function ModificarDatosPsicologo() {
       setConsultaOnline(Boolean(data.consulta_online));
       setDisponibilidad(Boolean(data.disponibilidad));
       setDescripcion(data.descripcion || "");
+      setCuentaBancaria(data.cuenta_bancaria || "");
+      setCci(data.cci || "");
+      setNumeroYape(data.numero_yape || "");
+      setTarifa(data.tarifa ? String(data.tarifa) : "80");
       setEspecialidadesActuales(data.especialidades || []);
       setHorariosActuales(data.horarios || []);
       setEspecialidadesFaltantes(faltantesRes.data || []);
@@ -128,6 +136,10 @@ export function ModificarDatosPsicologo() {
         foto: psicologo?.foto || null,
         descripcion,
         consulta_online: consultaOnline,
+        cuenta_bancaria: cuentaBancaria.trim() || null,
+        cci: cci.trim() || null,
+        numero_yape: numeroYape.trim() || null,
+        tarifa: tarifa ? Number(tarifa) : null,
       });
       showToast("Cambios guardados correctamente", "success");
     } catch (err) {
@@ -344,10 +356,66 @@ export function ModificarDatosPsicologo() {
                       <textarea
                         className="form-control"
                         id="descripcion"
-                        rows="4"
+                        rows="3"
                         value={descripcion}
                         onChange={(e) => setDescripcion(e.target.value)}
                       ></textarea>
+                    </div>
+
+                    <div className="row g-3 mb-4">
+                      <div className="col-md-6">
+                        <label htmlFor="cuentaBancaria" className="form-label">
+                          Cuenta bancaria
+                        </label>
+                        <input
+                          id="cuentaBancaria"
+                          type="text"
+                          className="form-control"
+                          placeholder="Ej. BCP 191-12345678-0-12"
+                          value={cuentaBancaria}
+                          onChange={(e) => setCuentaBancaria(e.target.value)}
+                        />
+                      </div>
+                      <div className="col-md-6">
+                        <label htmlFor="cci" className="form-label">
+                          CCI
+                        </label>
+                        <input
+                          id="cci"
+                          type="text"
+                          className="form-control"
+                          placeholder="20 dígitos"
+                          value={cci}
+                          onChange={(e) => setCci(e.target.value)}
+                        />
+                      </div>
+                      <div className="col-md-6">
+                        <label htmlFor="numeroYape" className="form-label">
+                          Número Yape
+                        </label>
+                        <input
+                          id="numeroYape"
+                          type="text"
+                          className="form-control"
+                          placeholder="Ej. 987 654 321"
+                          value={numeroYape}
+                          onChange={(e) => setNumeroYape(e.target.value)}
+                        />
+                      </div>
+                      <div className="col-md-6">
+                        <label htmlFor="tarifa" className="form-label">
+                          Tarifa por sesión (S/)
+                        </label>
+                        <input
+                          id="tarifa"
+                          type="number"
+                          step="0.50"
+                          min="0"
+                          className="form-control"
+                          value={tarifa}
+                          onChange={(e) => setTarifa(e.target.value)}
+                        />
+                      </div>
                     </div>
 
                     <div className="d-flex justify-content-end pt-1">

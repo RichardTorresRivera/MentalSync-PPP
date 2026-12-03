@@ -49,7 +49,11 @@ CREATE TABLE psicologo (
     sede VARCHAR(100),
     descripcion TEXT,
     consulta_online BOOLEAN DEFAULT TRUE,
-    disponibilidad BOOLEAN DEFAULT TRUE
+    disponibilidad BOOLEAN DEFAULT TRUE,
+    cuenta_bancaria VARCHAR(80),
+    cci VARCHAR(40),
+    numero_yape VARCHAR(30),
+    tarifa NUMERIC(10,2) DEFAULT 80.00
 );
 
 CREATE TABLE especialidad (
@@ -94,7 +98,12 @@ CREATE TABLE cita (
     online BOOLEAN DEFAULT FALSE,
     motivo TEXT,
     comentario TEXT,
-    estado VARCHAR(30) NOT NULL DEFAULT 'Pendiente'
+    estado VARCHAR(30) NOT NULL DEFAULT 'Pendiente',
+    enlace_reunion TEXT,
+    estado_sesion VARCHAR(30) DEFAULT 'Esperando enlace',
+    estado_pago VARCHAR(30) DEFAULT 'No aplica',
+    metodo_pago_usado VARCHAR(50),
+    codigo_operacion VARCHAR(100)
 );
 
 CREATE TABLE notificaciones (
@@ -134,10 +143,10 @@ INSERT INTO paciente (idusuario, nombre, apellidop, apellidom, dni, genero, foto
 (3, 'Luis', 'Mendoza', 'Ríos', '70654321', 'Masculino', 'https://i.ibb.co/kyNqMYh/user.png');
 
 -- Psicólogos
-INSERT INTO psicologo (idusuario, nombre, apellidop, apellidom, dni, foto, firma, sede, descripcion, consulta_online, disponibilidad) VALUES
-(4, 'Carlos', 'Salazar', 'Huamán', '45123456', 'https://i.ibb.co/kyNqMYh/user.png', 'firma_carlos.png', 'Lima Centro', 'Psicólogo clínico con más de 8 años de experiencia en terapia cognitivo-conductual y manejo del estrés.', TRUE, TRUE),
-(5, 'Valeria', 'Torres', 'Paredes', '45987654', 'https://i.ibb.co/kyNqMYh/user.png', 'firma_valeria.png', 'Miraflores', 'Especialista en psicología infantil, adolescencia y orientación familiar.', TRUE, TRUE),
-(6, 'Diego', 'Rojas', 'Quispe', '46112233', 'https://i.ibb.co/kyNqMYh/user.png', 'firma_diego.png', 'San Isidro', 'Psicoterapeuta de pareja y bienestar emocional en adultos.', FALSE, TRUE);
+INSERT INTO psicologo (idusuario, nombre, apellidop, apellidom, dni, foto, firma, sede, descripcion, consulta_online, disponibilidad, cuenta_bancaria, cci, numero_yape, tarifa) VALUES
+(4, 'Carlos', 'Salazar', 'Huamán', '45123456', 'https://i.ibb.co/kyNqMYh/user.png', 'firma_carlos.png', 'Lima Centro', 'Psicólogo clínico con más de 8 años de experiencia en terapia cognitivo-conductual y manejo del estrés.', TRUE, TRUE, 'BCP 191-98451234-0-12', '00219100984512340125', '987 654 321', 80.00),
+(5, 'Valeria', 'Torres', 'Paredes', '45987654', 'https://i.ibb.co/kyNqMYh/user.png', 'firma_valeria.png', 'Miraflores', 'Especialista en psicología infantil, adolescencia y orientación familiar.', TRUE, TRUE, 'Interbank 200-3045128910', '00320001304512891032', '912 345 678', 90.00),
+(6, 'Diego', 'Rojas', 'Quispe', '46112233', 'https://i.ibb.co/kyNqMYh/user.png', 'firma_diego.png', 'San Isidro', 'Psicoterapeuta de pareja y bienestar emocional en adultos.', FALSE, TRUE, 'BBVA 0011-0123-0200456789', '01112300020045678911', '945 112 233', 85.00);
 
 -- Especialidades
 INSERT INTO especialidad (nombre) VALUES
