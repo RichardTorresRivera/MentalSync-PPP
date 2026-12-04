@@ -36,8 +36,8 @@ export const AuthProvider = ({ children }) => {
       setIsAuthenticated(true);
       Cookies.set('token', res.data.token, {
         expires: 7,
-        secure: true,
-        sameSite: 'strict'
+        secure: window.location.protocol === 'https:',
+        sameSite: 'lax'
       });
     } catch (error) {
       setError(error.response.data.message);

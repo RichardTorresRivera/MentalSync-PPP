@@ -20,10 +20,13 @@ export const login = async (req, res) => {
 
     const token = await createAccesToken({ id: user.idusuario, rol: user.rol });
 
+    const isHttps =
+      req.secure || req.headers["x-forwarded-proto"] === "https";
+
     res.cookie("token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", 
+      secure: isHttps,
+      sameSite: isHttps ? "none" : "lax",
     });
     res.json({
       idusuario: user.idusuario,

@@ -52,7 +52,7 @@ export function NavBarMental() {
       break;
   }
 
-  // Conexión WebSocket en tiempo real para notificaciones de psicólogos
+  // Conexión WebSocket en tiempo real con reconexión automática (compatible con Nginx / Blue-Green)
   useEffect(() => {
     if (user?.rol !== "Psicologo") return;
     const token = Cookies.get("token");
@@ -60,33 +60,51 @@ export function NavBarMental() {
 
     const apiBase =
       import.meta.env.VITE_BACKEND_URL || "http://localhost:4000/api";
-    const wsUrl = apiBase
+    const resolvedBase = apiBase.startsWith("/")
+      ? `${window.location.origin}${apiBase}`
+      : apiBase;
+    const wsUrl = resolvedBase
       .replace(/^http/, "ws")
       .replace(/\/api\/?$/, "");
 
     let ws;
-    try {
-      ws = new WebSocket(`${wsUrl}?token=${encodeURIComponent(token)}`);
-      ws.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (data.type === "new_cita_notification" && data.payload) {
-            setHasUnread(true);
-            showToast(
-              `Nueva cita: ${data.payload.pacienteNombre} (${data.payload.fecha} ${data.payload.hora})`,
-              "info",
-              5500
-            );
+    let reconnectTimer;
+    let isUnmounted = false;
+
+    const connect = () => {
+      if (isUnmounted) return;
+      try {
+        ws = new WebSocket(`${wsUrl}?token=${encodeURIComponent(token)}`);
+        ws.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.type === "new_cita_notification" && data.payload) {
+              setHasUnread(true);
+              showToast(
+                `Nueva cita: ${data.payload.pacienteNombre} (${data.payload.fecha} ${data.payload.hora})`,
+                "info",
+                5500
+              );
+            }
+          } catch {
+            // Ignorar mensajes no JSON
           }
-        } catch {
-          // Ignorar mensajes no JSON
-        }
-      };
-    } catch {
-      // Silenciar si WS no está disponible
-    }
+        };
+        ws.onclose = () => {
+          if (!isUnmounted) {
+            reconnectTimer = setTimeout(connect, 3000);
+          }
+        };
+      } catch {
+        // Silenciar si WS no está disponible
+      }
+    };
+
+    connect();
 
     return () => {
+      isUnmounted = true;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
       if (ws && ws.readyState <= 1) {
         ws.close();
       }

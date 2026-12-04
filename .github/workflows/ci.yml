@@ -1,0 +1,97 @@
+name: CI - Mantenimiento Adaptativo y Preventivo
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-tests:
+    name: Backend Tests (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: mentalsync
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Instalar dependencias del backend
+        run: npm ci
+
+      - name: Inicializar BD de pruebas
+        env:
+          DB_URL: postgres://postgres:ci_password@localhost:5432/mentalsync
+          DB_SSL: "false"
+        run: npm run db:init
+
+      - name: Ejecutar pruebas de integración
+        env:
+          DB_URL: postgres://postgres:ci_password@localhost:5432/mentalsync
+          DB_SSL: "false"
+          TOKEN_SECRET: ci_test_secret
+        run: npm test
+
+      - name: Auditoría de seguridad (preventivo)
+        run: npm audit --omit=dev --audit-level=high || true
+
+  frontend-build:
+    name: Frontend Build (React + Vite)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Instalar dependencias del frontend
+        working-directory: client
+        run: npm ci
+
+      - name: Compilar bundle de producción
+        working-directory: client
+        env:
+          VITE_BACKEND_URL: /api
+        run: npm run build
+
+  docker-validation:
+    name: Validar Dockerfiles (Backend y Frontend)
+    runs-on: ubuntu-latest
+    needs: [backend-tests, frontend-build]
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Construir imagen Docker Backend
+        run: docker build -t mentalsync-backend:ci .
+
+      - name: Construir imagen Docker Frontend
+        run: docker build -t mentalsync-frontend:ci ./client

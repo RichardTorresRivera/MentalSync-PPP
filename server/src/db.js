@@ -1,30 +1,29 @@
 import pgPromise from "pg-promise";
-import { DB_URL } from "./config.js";
+import { DB_SSL, DB_URL } from "./config.js";
 
 const pgp = pgPromise({
-  error: (error, e) => {
-    console.error("Database error:", error);
+  error: (error) => {
+    console.error("Database error:", error.message || error);
   },
 });
 
-const isLocalOrDockerDB =
+// Desactiva SSL en entornos locales / contenedores Docker internos salvo que DB_SSL=true
+const isInternalOrLocalDB =
+  DB_SSL === "false" ||
   !DB_URL ||
   DB_URL.includes("localhost") ||
   DB_URL.includes("127.0.0.1") ||
-  DB_URL.includes("::1") ||
-  DB_URL.includes("@db:") ||
-  DB_URL.includes("@db/");
-
-const useSSL =
-  process.env.DB_SSL === "true"
-    ? true
-    : process.env.DB_SSL === "false"
-      ? false
-      : !isLocalOrDockerDB;
+  DB_URL.includes("@postgres:") ||
+  DB_URL.includes("@db:");
 
 const dbConfig = {
   connectionString: DB_URL,
-  ssl: useSSL ? { rejectUnauthorized: false } : false,
+  ssl:
+    DB_SSL === "true"
+      ? { rejectUnauthorized: false }
+      : isInternalOrLocalDB
+      ? false
+      : { rejectUnauthorized: false },
   max: 10,
   idleTimeoutMillis: 30000,
   keepAlive: true,
@@ -33,15 +32,3 @@ const dbConfig = {
 const db = pgp(dbConfig);
 
 export default db;
-/*
-export const connectDB = async () => {
-  try {
-    await db.connect();
-    console.log("Database is connected");
-    return db;
-  } catch (error) {
-    console.error("Database connection error: ", error);
-    throw error;
-  }
-};
-*/

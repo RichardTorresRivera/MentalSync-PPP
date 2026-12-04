@@ -1,10 +1,7 @@
 node_modules
-client/node_modules
-client/dist
+client
 .git
-.gitignore
 .env
+.vscode
 *.log
-npm-debug.log*
-.DS_Store
-database/mentalsync.sql
+dist
