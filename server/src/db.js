@@ -7,15 +7,24 @@ const pgp = pgPromise({
   },
 });
 
-// Configuración de conexión (desactiva SSL en localhost)
-const isLocalDB =
+const isLocalOrDockerDB =
   !DB_URL ||
   DB_URL.includes("localhost") ||
-  DB_URL.includes("127.0.0.1");
+  DB_URL.includes("127.0.0.1") ||
+  DB_URL.includes("::1") ||
+  DB_URL.includes("@db:") ||
+  DB_URL.includes("@db/");
+
+const useSSL =
+  process.env.DB_SSL === "true"
+    ? true
+    : process.env.DB_SSL === "false"
+      ? false
+      : !isLocalOrDockerDB;
 
 const dbConfig = {
   connectionString: DB_URL,
-  ssl: isLocalDB ? false : { rejectUnauthorized: false },
+  ssl: useSSL ? { rejectUnauthorized: false } : false,
   max: 10,
   idleTimeoutMillis: 30000,
   keepAlive: true,

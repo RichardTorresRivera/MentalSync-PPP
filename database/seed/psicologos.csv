@@ -1,0 +1,4 @@
+correo,contrasenia,nombre,apellidop,apellidom,dni,foto,firma,sede,descripcion,consulta_online,disponibilidad,cuenta_bancaria,cci,numero_yape,tarifa
+psico1@mentalsync.local,psico123,Carlos,Salazar,Huamán,45123456,https://i.ibb.co/kyNqMYh/user.png,firma_carlos.png,Lima Centro,Psicólogo clínico con experiencia en terapia cognitivo-conductual.,true,true,BCP 191-98451234-0-12,00219100984512340125,987654321,80.00
+psico2@mentalsync.local,psico123,Valeria,Torres,Paredes,45987654,https://i.ibb.co/kyNqMYh/user.png,firma_valeria.png,Miraflores,Especialista en psicología infantil y orientación familiar.,true,true,Interbank 200-3045128910,00320001304512891032,912345678,90.00
+psico3@mentalsync.local,psico123,Diego,Rojas,Quispe,46112233,https://i.ibb.co/kyNqMYh/user.png,firma_diego.png,San Isidro,Psicoterapeuta de pareja y bienestar emocional en adultos.,false,true,BBVA 0011-0123-0200456789,01112300020045678911,945112233,85.00
