@@ -1,0 +1,48 @@
+name: CI - Lint, Test & Docker Build Check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    name: lint-and-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+
+      - name: Instalar dependencias del backend (server)
+        run: npm ci
+
+      - name: Lint y Tests del backend
+        run: |
+          npm run lint
+          npm test
+
+      - name: Instalar dependencias del frontend (client)
+        run: npm --prefix client ci
+
+      - name: Lint y Build del frontend
+        env:
+          VITE_BACKEND_URL: http://localhost:8080/api
+        run: |
+          npm --prefix client run lint
+          npm --prefix client run build
+
+      - name: Validar construcción de imágenes Docker (sin push)
+        run: |
+          docker build -f Dockerfile.server -t mentalsync/server:ci .
+          docker build -f client/Dockerfile --build-arg VITE_BACKEND_URL=http://localhost:8080/api -t mentalsync/app:ci ./client
