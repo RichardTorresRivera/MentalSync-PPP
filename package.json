@@ -8,7 +8,8 @@
     "dev": "nodemon ./index.js",
     "server": "nodemon ./index.js",
     "db:init": "node ./database/init.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test server/tests/**/*.test.js",
+    "lint": "node --check index.js && find server -name \"*.js\" -exec node --check {} +"
   },
   "keywords": [],
   "author": "",
