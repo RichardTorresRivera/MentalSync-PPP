@@ -1,24 +1,37 @@
-# Etapa 1: Build de React con Vite
+# ============================================================
+# Etapa 1: Build de la aplicación React + Vite
+# ============================================================
 FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+ARG VITE_BACKEND_URL
+ENV VITE_BACKEND_URL=$VITE_BACKEND_URL
+
+# Copiar manifiestos primero para aprovechar la caché de dependencias
+COPY package*.json ./
 RUN npm ci
 
+# Copiar código fuente y compilar para producción
 COPY . .
-
-ARG VITE_BACKEND_URL=/api
-ARG VITE_SENTRY_DSN=""
-ENV VITE_BACKEND_URL=$VITE_BACKEND_URL
-ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
-
 RUN npm run build
 
-# Etapa 2: Servir estáticos con Nginx ligero
-FROM nginx:1.27-alpine
+# ============================================================
+# Etapa 2: Servidor estático Nginx Alpine
+# ============================================================
+FROM nginx:1.27-alpine AS production
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Configuración SPA para React Router (fallback a index.html)
+RUN printf 'server {\n\
+  listen 80;\n\
+  server_name _;\n\
+  root /usr/share/nginx/html;\n\
+  index index.html;\n\
+  location / {\n\
+  try_files $uri $uri/ /index.html;\n\
+  }\n\
+  }\n' > /etc/nginx/conf.d/default.conf
+
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 80

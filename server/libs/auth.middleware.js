@@ -1,6 +1,5 @@
 import jwt from "jsonwebtoken";
 import { TOKEN_SECRET } from "../src/config.js";
-import { setSentryUser } from "../src/sentry.js";
 
 export const verifyToken = (req, res, next) => {
   let token = req.cookies.token || req.headers["authorization"];
@@ -20,7 +19,6 @@ export const verifyToken = (req, res, next) => {
 
     req.userId = user.id;
     req.userRole = user.rol;
-    setSentryUser(user);
     next();
   });
 };
